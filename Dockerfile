@@ -14,8 +14,8 @@ WORKDIR /app
 # Copiar archivos de dependencias
 COPY package.json package-lock.json* ./
 
-# Instalar dependencias (usa npm install si no hay lockfile)
-RUN npm install --only=production
+# Instalar dependencias (incluye devDependencies para el build)
+RUN npm install
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # STAGE 2: Builder
