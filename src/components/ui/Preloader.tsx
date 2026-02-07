@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 export default function Preloader() {
     const [isVisible, setIsVisible] = useState(true);
@@ -24,18 +25,17 @@ export default function Preloader() {
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black overflow-hidden"
         >
             {/* Full-screen brand presentation video */}
-            <video
-                autoPlay
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-                src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/videos/hero-presentation.webp"
-            >
-                <source
+            {/* Full-screen brand presentation video (Animated WebP) */}
+            <div className="relative w-full h-full">
+                <Image
                     src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/videos/hero-presentation.webp"
-                    type="video/webp"
+                    alt="Michelangelo's Presentation"
+                    fill
+                    className="object-cover"
+                    priority
+                    unoptimized
                 />
-            </video>
+            </div>
         </motion.div>
     );
 }
