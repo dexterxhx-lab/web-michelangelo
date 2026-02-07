@@ -1,39 +1,46 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
-import { CategoryType, Product, CartItem, ProductSize } from '@/types';
+import { CategoryType, Product, CartItem, ProductSize, MenuFilterCategory, DietaryFilter } from '@/types';
 import { categories, products } from '@/data/products';
 import { cartUtils } from '@/lib/cart';
 import { Locale, localeStorage, useTranslation } from '@/lib/i18n';
 
 import Navbar from '@/components/layout/Navbar';
+import Hero from '@/components/layout/Hero';
 import Footer from '@/components/layout/Footer';
-import CategoryFilter from '@/components/products/CategoryFilter';
+
 import ProductCard from '@/components/products/ProductCard';
-import ProductModal from '@/components/products/ProductModal';
 import CartDrawer from '@/components/cart/CartDrawer';
 import Toast from '@/components/ui/Toast';
 import WhatsAppButton from '@/components/ui/WhatsAppButton';
-import ChatBot from '@/components/chat/ChatBot';
-import CategoryFilterBar, { CategoryType as FilterCategoryType, TagType } from '@/components/products/CategoryFilterBar';
-import ProductDetailModal from '@/components/products/ProductDetailModal';
+import CategoryFilterBar from '@/components/products/CategoryFilterBar';
+
+// Lazy load heavy components for better performance
+const ChatBot = lazy(() => import('@/components/chat/ChatBot'));
+const ProductModal = lazy(() => import('@/components/products/ProductModal'));
+const ProductDetailModal = lazy(() => import('@/components/products/ProductDetailModal'));
+const UpsellModal = lazy(() => import('@/components/cart/UpsellModal'));
 
 export default function Home() {
   const [locale, setLocale] = useState<Locale>('es');
   const { t } = useTranslation(locale);
 
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType | 'all'>('all');
+
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [toast, setToast] = useState({ message: '', isVisible: false });
 
-  // Buddha Pizza filter states
-  const [filterCategory, setFilterCategory] = useState<FilterCategoryType>('all');
-  const [filterTags, setFilterTags] = useState<TagType[]>([]);
+  // New strategic filter states
+  const [menuFilter, setMenuFilter] = useState<MenuFilterCategory>('pizzas');
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+
+  // Upsell modal state
+  const [isUpsellOpen, setIsUpsellOpen] = useState(false);
+  const [lastAddedProduct, setLastAddedProduct] = useState<Product | null>(null);
 
   // Cargar carrito y locale desde localStorage
   useEffect(() => {
@@ -47,38 +54,48 @@ export default function Home() {
     localeStorage.set(newLocale);
   };
 
-  // Filtrar productos
-  let filteredProducts = selectedCategory === 'all'
-    ? products
-    : products.filter(p => p.category === selectedCategory);
+  // Category mapping for strategic menu filters
+  const categoryMapping: Record<MenuFilterCategory, CategoryType[]> = {
+    all: [], // Empty means show all
+    pizzas: ['pizzas-tradicionales', 'pizzas-especiales'],
+    pastas: ['pastas'],
+    lasagnas: ['lasagna'],
+    parrilla: ['asados'],
+    almuerzos: ['menu-ejecutivo'],
+    bebidas: ['bebidas', 'entradas'], // Fallback
+    entradas: ['entradas', 'bebidas'], // Merged
+  };
 
-  // Apply Buddha Pizza filters
-  if (filterCategory !== 'all') {
-    filteredProducts = filteredProducts.filter(p => p.productCategory === filterCategory);
-  }
+  // Ingredient keywords for dietary filtering
+  const meatKeywords = ['pollo', 'carne', 'cerdo', 'res', 'jamón', 'tocineta', 'pepperoni', 'chorizo', 'cabano', 'camarón', 'camarones', 'pulpo', 'mejillones', 'mojarra', 'pescado'];
 
-  if (filterTags.length > 0) {
-    filteredProducts = filteredProducts.filter(p =>
-      filterTags.every(tag => p.tags?.includes(tag))
+  // Apply menu category filter
+  let filteredProducts = products;
+
+  if (menuFilter !== 'all') {
+    const allowedCategories = categoryMapping[menuFilter];
+    filteredProducts = filteredProducts.filter(product =>
+      allowedCategories.includes(product.category)
     );
   }
 
   // Handlers
   const handleProductClick = (product: Product) => {
     setSelectedProduct(product);
-    setIsDetailModalOpen(true); // Use Buddha Pizza modal
-  };
-
-  const handleTagToggle = (tag: TagType) => {
-    setFilterTags(prev =>
-      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
-    );
+    setIsDetailModalOpen(true);
   };
 
   const handleAddToCart = (product: Product, size: ProductSize) => {
     const updatedCart = cartUtils.addItem(product, size);
     setCart(updatedCart);
     setToast({ message: `${product.name} ${t('product.added')}`, isVisible: true });
+
+    // Show upsell modal for pizzas and pastas
+    const shouldShowUpsell = ['pizzas-tradicionales', 'pizzas-especiales', 'pastas', 'lasagna'].includes(product.category);
+    if (shouldShowUpsell) {
+      setLastAddedProduct(product);
+      setIsUpsellOpen(true);
+    }
   };
 
   const handleUpdateQuantity = (itemId: string, quantity: number) => {
@@ -99,7 +116,12 @@ export default function Home() {
   const totalItems = cartUtils.getTotalItems(cart);
 
   return (
-    <div className="min-h-screen bg-bg-main">
+    <div className="min-h-screen">
+      {/* Skip to Content Link - Accessibility */}
+      <a href="#main-content" className="skip-to-content">
+        Saltar al contenido principal
+      </a>
+
       {/* Navbar */}
       <Navbar
         cartItemCount={totalItems}
@@ -108,90 +130,83 @@ export default function Home() {
         onLocaleChange={handleLocaleChange}
       />
 
-      {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="mb-8">
-            <div className="text-6xl mb-4">🍕</div>
-            <h1 className="text-5xl md:text-7xl font-bold mb-6">
-              <span className="gradient-text">Michelangelo's</span>
-            </h1>
-          </div>
-          <p className="text-xl text-text-muted max-w-2xl mx-auto mb-4">
-            Pizzas artesanales • Pastas frescas • Lasañas gratinadas • Carnes a la parrilla
-          </p>
-          <p className="text-lg text-text-muted">
-            Sabor auténtico italiano preparado con amor 🇮🇹✨
-          </p>
-        </motion.div>
-      </section>
+      {/* Main Content - Offset for sidebar on desktop, padding-top for mobile header */}
+      <main id="main-content" className="pt-16 md:pt-0 md:ml-[80px]">
 
-      {/* Buddha Pizza Category Filter Bar */}
-      <CategoryFilterBar
-        activeCategory={filterCategory}
-        activeTags={filterTags}
-        onCategoryChange={setFilterCategory}
-        onTagToggle={handleTagToggle}
-      />
+        {/* Hero Section - Buddha Pizza Style */}
+        <Hero />
 
-      {/* Filtros de Categoría */}
-      <section className="container mx-auto px-4 mb-8">
-        <CategoryFilter
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+        {/* Strategic Category Filter Bar */}
+        <CategoryFilterBar
+          activeCategory={menuFilter}
+          onCategoryChange={setMenuFilter}
+          onShowToast={(message) => setToast({ message, isVisible: true })}
         />
-      </section>
 
-      {/* Grid de Productos */}
-      <section className="container mx-auto px-4 pb-20">
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-        >
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={(p) => handleAddToCart(p, p.sizes[0])}
-              onClick={handleProductClick}
-            />
-          ))}
-        </motion.div>
 
-        {/* Mensaje si no hay productos */}
-        {filteredProducts.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-2xl text-text-muted">No hay productos en esta categoría</p>
-          </div>
-        )}
-      </section>
+
+        {/* Grid de Productos */}
+        <section className="container mx-auto px-4 pt-6 pb-20">
+          <motion.div
+            layout
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+          >
+            {filteredProducts.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                onAddToCart={(p) => handleAddToCart(p, p.sizes[0])}
+                onClick={handleProductClick}
+              />
+            ))}
+          </motion.div>
+
+          {/* Mensaje si no hay productos */}
+          {filteredProducts.length === 0 && (
+            <div className="text-center py-20">
+              <p className="text-2xl text-text-muted">No hay productos en esta categoría</p>
+            </div>
+          )}
+        </section>
+      </main>
 
       {/* Buddha Pizza Product Detail Modal */}
-      <ProductDetailModal
-        product={selectedProduct}
-        isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setSelectedProduct(null);
-        }}
-        onAddToCart={(p) => handleAddToCart(p, p.sizes[0])}
-      />
+      <Suspense fallback={null}>
+        <ProductDetailModal
+          product={selectedProduct}
+          isOpen={isDetailModalOpen}
+          onClose={() => {
+            setIsDetailModalOpen(false);
+            setSelectedProduct(null);
+          }}
+          onAddToCart={(p) => handleAddToCart(p, p.sizes[0])}
+        />
+      </Suspense>
 
       {/* Modal de Producto (Original) */}
-      <ProductModal
-        product={selectedProduct}
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedProduct(null);
-        }}
-        onAddToCart={handleAddToCart}
-      />
+      <Suspense fallback={null}>
+        <ProductModal
+          product={selectedProduct}
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedProduct(null);
+          }}
+          onAddToCart={handleAddToCart}
+        />
+      </Suspense>
+
+      {/* Upsell Modal */}
+      <Suspense fallback={null}>
+        <UpsellModal
+          isOpen={isUpsellOpen}
+          onClose={() => setIsUpsellOpen(false)}
+          suggestedProducts={products.filter(p => p.category === 'bebidas').slice(0, 3)}
+          onAddToCart={(product) => handleAddToCart(product, product.sizes[0])}
+          mainProductName={lastAddedProduct?.name || ''}
+        />
+      </Suspense>
 
       {/* Carrito Drawer */}
       <CartDrawer
@@ -215,13 +230,15 @@ export default function Home() {
       <WhatsAppButton />
 
       {/* ChatBot IA Asesor */}
-      <ChatBot
-        locale={locale}
-        onAddToCart={(product) => {
-          // Usar el primer tamaño disponible
-          handleAddToCart(product, product.sizes[0]);
-        }}
-      />
+      <Suspense fallback={null}>
+        <ChatBot
+          locale={locale}
+          onAddToCart={(product) => {
+            // Usar el primer tamaño disponible
+            handleAddToCart(product, product.sizes[0]);
+          }}
+        />
+      </Suspense>
 
       {/* Footer */}
       <Footer />

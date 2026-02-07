@@ -54,6 +54,9 @@ src/
 │   └── globals.css        # Estilos globales
 └── types/
     └── index.ts           # TypeScript types
+docs/                       # Documentación del proyecto
+├── archive/               # Documentación histórica
+└── ...                    # Guías de despliegue y configuración
 ```
 
 ## 🎨 Sistema de Diseño

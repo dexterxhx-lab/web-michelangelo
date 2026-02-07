@@ -1,8 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 export default function Preloader() {
     const [isVisible, setIsVisible] = useState(true);
@@ -10,7 +10,7 @@ export default function Preloader() {
     useEffect(() => {
         const timer = setTimeout(() => {
             setIsVisible(false);
-        }, 2500); // Wait 2.5s to show animation
+        }, 1500); // Reduced to 1.5s
         return () => clearTimeout(timer);
     }, []);
 
@@ -21,30 +21,39 @@ export default function Preloader() {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             animate={{ opacity: isVisible ? 1 : 0 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 0.5, ease: "easeInOut" }}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
         >
-            <div className="relative w-64 h-64 md:w-80 md:h-80 flex flex-col items-center justify-center">
-                {/* Glow Effect behind */}
-                <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full animate-pulse"></div>
-
-                {/* Authentic Preloader GIF */}
-                <div className="relative z-10 w-full h-full">
-                    {/* Using unoptimized for GIF to animate */}
-                    <img
-                        src="https://buddhapizza.od.ua/img/buddha_preloader_short.gif"
+            <div className="relative flex flex-col items-center justify-center">
+                {/* Simple Pizza Emoji Animation */}
+                <motion.div
+                    animate={{
+                        scale: [1, 1.1, 1],
+                        opacity: [1, 0.8, 1],
+                    }}
+                    transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                    }}
+                    className="relative w-64 h-64 mb-6"
+                >
+                    <Image
+                        src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/images/logo-processed.png"
                         alt="Loading..."
-                        className="w-full h-full object-contain"
+                        fill
+                        className="object-contain"
+                        priority
                     />
-                </div>
+                </motion.div>
 
                 <motion.p
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                    className="text-white font-condensed tracking-[0.2em] text-sm mt-4 uppercase opacity-70"
+                    transition={{ delay: 0.3 }}
+                    className="text-white font-condensed tracking-[0.3em] text-lg uppercase opacity-80 font-bold"
                 >
-                    Cargando el Zen...
+                    Cargando...
                 </motion.p>
             </div>
         </motion.div>

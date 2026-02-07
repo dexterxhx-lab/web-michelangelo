@@ -116,6 +116,7 @@ export default function CartDrawer({
                             src={item.product.image}
                             alt={item.product.name}
                             fill
+                            sizes="80px"
                             className="object-cover"
                           />
                         </div>
@@ -186,14 +187,14 @@ export default function CartDrawer({
                 <CartSummary cart={cart} locale={locale} />
 
                 {/* Botón checkout via WhatsApp */}
-                <Button 
-                  fullWidth 
+                <Button
+                  fullWidth
                   size="lg"
                   onClick={() => {
-                    const items = cart.map(item => 
+                    const items = cart.map(item =>
                       `• ${item.product.name} ${item.selectedSize.size !== 'unico' ? `(${item.selectedSize.size === 'small' ? 'Personal' : 'Familiar'})` : ''} x${item.quantity} - ${formatPrice(item.selectedSize.price * item.quantity)}`
                     ).join('\n');
-                    
+
                     const message = `Hola! Quiero hacer el siguiente pedido:\n\n${items}\n\n*Total: ${formatPrice(total)}*\n\n¿Está disponible?`;
                     const whatsappUrl = `https://wa.me/573205738588?text=${encodeURIComponent(message)}`;
                     window.open(whatsappUrl, '_blank');

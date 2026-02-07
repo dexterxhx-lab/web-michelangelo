@@ -1,86 +1,102 @@
 'use client';
 
-import { Product } from '@/types';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
-import { ShoppingCart, Flame, Leaf } from 'lucide-react';
+import { Product } from '@/types';
 import { formatPrice } from '@/lib/cart';
+import StarRating from '@/components/reviews/StarRating';
+import { getReviewStats } from '@/data/reviews';
+import ProductBadge from './ProductBadge';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (product: Product) => void;
   onClick: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
+  index?: number; // For priority image loading
 }
 
-export default function ProductCard({ product, onAddToCart, onClick }: ProductCardProps) {
-  // Determinar qué precio mostrar
-  const displayPrice = product.sizes.length === 1
-    ? formatPrice(product.sizes[0].price)
-    : `Desde ${formatPrice(product.sizes[0].price)}`;
+export default function ProductCard({ product, onClick, onAddToCart, index = 0 }: ProductCardProps) {
+  const hasNewTag = product.tags?.includes('new');
+  const reviewStats = getReviewStats(product.id);
+  const isPriority = index < 6; // First 6 images get priority loading
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="group relative flex flex-col items-center w-full max-w-[300px] mx-auto transition-all duration-300"
+      layout
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
+      className="product-card cursor-pointer relative shadow-sm transition-all duration-300 flex flex-col h-full group"
       onClick={() => onClick(product)}
     >
-      {/* 1. Circular Image Container - FLOATING */}
-      <div className="relative w-[260px] h-[260px] mb-6 drop-shadow-2xl">
-        <div className="relative w-full h-full rounded-full overflow-hidden bg-white shadow-float group-hover:scale-105 transition-transform duration-500 ease-out">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 300px"
-          />
-        </div>
+      {/* Product Image - Vertical Layout (Top) */}
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800">
+        {/* Popularity Badge */}
+        {product.badge && <ProductBadge type={product.badge} />}
 
-        {/* Floating Badge (Top Right) */}
-        {product.popular && (
-          <div className="absolute top-0 right-0 bg-accent-mint text-white text-xs font-bold uppercase tracking-wider px-3 py-3 rounded-full shadow-lg z-10 w-12 h-12 flex items-center justify-center -rotate-12">
-            NEW
-          </div>
-        )}
+        {/* Image Container */}
+        <Image
+          src={product.image}
+          alt={`${product.name} - ${product.description.substring(0, 100)}`}
+          fill
+          priority={isPriority}
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+
+        {/* Subtle gradient overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       </div>
 
-      {/* 2. Content */}
-      <div className="flex flex-col items-center text-center w-full px-2">
-        <h3 className="text-[22px] font-condensed font-medium text-black uppercase tracking-wide leading-tight mb-2">
+      {/* Product Info - Below Image */}
+      <div className="flex flex-col flex-1 p-4 md:p-5">
+        {/* Title */}
+        <h3 className="text-lg md:text-xl font-semibold mb-1 leading-tight text-white line-clamp-2">
           {product.name}
         </h3>
 
-        <p className="text-sm text-gray-500 font-sans mb-4 line-clamp-2 max-w-[240px]">
+        {/* Star Rating */}
+        {reviewStats.totalReviews > 0 && (
+          <div className="flex items-center gap-1.5 mb-2">
+            <StarRating rating={reviewStats.averageRating} size="sm" showNumber />
+            <span className="text-xs text-gray-400">
+              ({reviewStats.totalReviews})
+            </span>
+          </div>
+        )}
+
+        {/* Description - Truncated */}
+        <p className="text-sm text-gray-400 mb-2 leading-relaxed line-clamp-2">
           {product.description}
         </p>
 
-        {/* Price Row */}
-        <div className="text-2xl font-bold font-condensed text-black dark:text-white mb-5">
-          {displayPrice}
-        </div>
+        {/* Dough Type / Category */}
+        <p className="text-xs text-secondary mb-auto">
+          Masa Tradicional
+        </p>
 
-        {/* 3. ORDER BLOCK - The Black Bar */}
-        <div
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddToCart(product);
-          }}
-          className="w-full h-[55px] bg-black text-white flex items-center justify-between px-6 cursor-pointer hover:bg-gray-900 transition-colors shadow-lg active:scale-95 transform duration-150"
-        >
-          <div className="flex items-center gap-3">
-            <span className="font-condensed font-bold text-lg uppercase tracking-wider">PEDIR</span>
-            {/* Hand Icon pointing right */}
-            <span>👉</span>
+        {/* Price & Order Section - Bottom */}
+        <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-700">
+          {/* Price */}
+          <div
+            className="text-xl md:text-2xl font-bold text-white"
+            aria-label={`Precio: ${formatPrice(product.sizes[0].price)}`}
+          >
+            {formatPrice(product.sizes[0].price)}
           </div>
 
-          {/* Counter simulation (Visual only for card) */}
-          <div className="h-full border-l border-white/20 pl-4 flex items-center justify-center font-mono text-lg">
-            +
-          </div>
+          {/* Order Button - Compact */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart(product);
+            }}
+            className="btn-order active:scale-95"
+            aria-label={`Pedir ${product.name}`}
+          >
+            <span>PEDIR</span>
+            <span className="text-base" aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
     </motion.div>

@@ -37,6 +37,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Michelangelo's Cartagena",
     description: 'Las mejores pizzas artesanales de Cartagena',
+  },
+  icons: {
+    icon: '/images/logo-processed.png',
   }
 };
 

@@ -1,6 +1,20 @@
-export default function KidsIcon({ className = "w-8 h-8" }: { className?: string }) {
+import { memo } from 'react';
+import { IconProps, DEFAULT_ICON_CLASS } from './types';
+
+function KidsIcon({
+    className = DEFAULT_ICON_CLASS,
+    'aria-label': ariaLabel
+}: Omit<IconProps, 'variant'>) {
     return (
-        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <svg
+            className={className}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            role="img"
+            aria-label={ariaLabel || "Kids"}
+        >
             <circle cx="12" cy="8" r="4" />
             <circle cx="9" cy="7" r="0.5" fill="currentColor" />
             <circle cx="15" cy="7" r="0.5" fill="currentColor" />
@@ -9,3 +23,5 @@ export default function KidsIcon({ className = "w-8 h-8" }: { className?: string
         </svg>
     );
 }
+
+export default memo(KidsIcon);

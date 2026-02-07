@@ -10,23 +10,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Existing brand colors
-        primary: '#FF6B35',
-        'primary-light': '#FF8C5A',
-        'primary-dark': '#E55A2B',
-        secondary: '#FFD23F',
-        accent: '#00A896',
-        'bg-main': '#FFF9F0',
-        'bg-card': '#FFFFFF',
-        'text-dark': '#2D3142',
-        'text-muted': '#6B7280',
+        // New Official Brand Colors
+        primary: '#E65100',      // Naranja Brasa (Botones/CTA)
+        'primary-hover': '#FF6F00', // Naranja más brillante para hover
+        secondary: '#C68E5F',    // Cobre Metálico (Bordes/Slogan)
+        accent: '#8C1818',       // Rojo Carmesí (Detalles/Sombras)
 
-        // ⭐ NEW: System colors for UI components
-        border: '#E5E7EB',      // Light gray for borders
-        input: '#E5E7EB',       // Input field borders
-        ring: '#FF6B35',        // Focus ring (brand primary)
-        background: '#FFF9F0',  // Alias to bg-main
-        foreground: '#2D3142',  // Alias to text-dark
+        // Backgrounds
+        'bg-main': '#1A1A1A',    // Negro Grafito Mate (Body)
+        'bg-card': '#2C2C2C',    // Gris Acero Oscuro (Tarjetas/Menú)
+        'bg-dark': '#000000',    // Negro puro (Sidebar/Overlay)
+
+        // Text
+        'text-main': '#F5F5F5',  // Blanco Humo (Títulos)
+        'text-body': '#B0B0B0',  // Gris Platino (Párrafos)
+        'text-muted': '#6B7280', // Elementos deshabilitados
+
+        // System aliases (mapped to new palette)
+        border: '#404040',       // Darker border for dark mode
+        input: '#2C2C2C',        // Input background matching cards
+        ring: '#E65100',         // Focus ring matches primary
+        background: '#1A1A1A',   // Main background
+        foreground: '#F5F5F5',   // Main text
       },
       fontFamily: {
         sans: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
@@ -41,6 +46,7 @@ const config: Config = {
         'lift': '0 20px 40px rgba(0,0,0,0.15)',
         'primary': '0 4px 15px rgba(255, 107, 53, 0.3)',
         'primary-hover': '0 6px 25px rgba(255, 107, 53, 0.45)',
+        'glow-orange': '0 0 20px rgba(230, 81, 0, 0.5)', // New Ember Glow
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease',
@@ -65,7 +71,9 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require('tailwind-scrollbar')({ nocompatible: true }),
+  ],
 }
 
 export default config

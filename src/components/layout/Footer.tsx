@@ -1,112 +1,66 @@
 'use client';
 
-import { MapPin, Phone, Instagram, Facebook, Clock } from 'lucide-react';
-import { RESTAURANT_INFO } from '@/lib/constants';
-
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="bg-text-dark text-white mt-20">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          {/* Columna 1: Brand */}
+    <footer className="bg-black text-white py-12 border-t border-gray-800">
+      <div className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+          {/* Contact Info */}
           <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary-light rounded-full flex items-center justify-center text-2xl">
-                🍕
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold">{RESTAURANT_INFO.name}</h3>
-                <p className="text-sm text-gray-400">{RESTAURANT_INFO.tagline}</p>
-              </div>
-            </div>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              Pizzas artesanales, pastas frescas y lo mejor de la cocina italiana 
-              en el corazón de Cartagena.
+            <h3 className="text-lg font-bold mb-4 uppercase tracking-wider">Contacto</h3>
+            <p className="text-gray-400 mb-2">
+              <a href="tel:+573205738588" className="hover:text-primary transition-colors">
+                +57 320 573 85 88
+              </a>
+            </p>
+            <p className="text-gray-400">
+              Cra. 3 #47-10<br />
+              Cartagena de Indias, Bolívar
             </p>
           </div>
 
-          {/* Columna 2: Contacto */}
+          {/* Social Links */}
           <div>
-            <h4 className="text-lg font-bold mb-4">Contacto</h4>
-            <div className="space-y-3">
-              <a 
-                href={RESTAURANT_INFO.googleMapsUrl}
+            <h3 className="text-lg font-bold mb-4 uppercase tracking-wider">Síguenos</h3>
+            <div className="flex gap-4 justify-center md:justify-start">
+              <a
+                href="https://www.instagram.com/pizzeriamichelangeloctg"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-3 text-gray-300 hover:text-primary transition-colors group"
+                className="text-gray-400 hover:text-primary transition-colors"
+                aria-label="Instagram"
               >
-                <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                <span className="text-sm">{RESTAURANT_INFO.address}</span>
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
               </a>
-
-              <a 
-                href={`tel:+57${RESTAURANT_INFO.phone.replace(/\s/g, '')}`}
-                className="flex items-center gap-3 text-gray-300 hover:text-primary transition-colors group"
+              <a
+                href="https://www.facebook.com/pizzeriamichelangelo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-primary transition-colors"
+                aria-label="Facebook"
               >
-                <Phone className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                <span className="text-sm">{RESTAURANT_INFO.phone}</span>
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
               </a>
-
-              <div className="flex items-start gap-3 text-gray-300">
-                <Clock className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p>{RESTAURANT_INFO.schedule.weekdays}</p>
-                  <p>{RESTAURANT_INFO.schedule.weekend}</p>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Columna 3: Redes Sociales */}
+          {/* Hours */}
           <div>
-            <h4 className="text-lg font-bold mb-4">Síguenos</h4>
-            <div className="space-y-3">
-              <a 
-                href={RESTAURANT_INFO.social.instagram.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 text-gray-300 hover:text-primary transition-colors group"
-              >
-                <Instagram className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                <span className="text-sm">{RESTAURANT_INFO.social.instagram.handle}</span>
-              </a>
-
-              <a 
-                href={RESTAURANT_INFO.social.facebook.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 text-gray-300 hover:text-primary transition-colors group"
-              >
-                <Facebook className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                <span className="text-sm">{RESTAURANT_INFO.social.facebook.name}</span>
-              </a>
-            </div>
-
-            {/* Botón CTA */}
-            <a
-              href={`https://wa.me/${RESTAURANT_INFO.whatsapp}?text=${encodeURIComponent("Hola! Me gustaría hacer un pedido en Michelangelo's 🍕")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full font-semibold transition-all hover:scale-105"
-            >
-              <Phone className="w-5 h-5" />
-              Pide por WhatsApp
-            </a>
+            <h3 className="text-lg font-bold mb-4 uppercase tracking-wider">Horario</h3>
+            <p className="text-gray-400">
+              Lunes - Domingo<br />
+              11:00 AM - 11:00 PM
+            </p>
           </div>
         </div>
 
-        {/* Línea divisoria */}
-        <div className="border-t border-gray-700 pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-400">
-            <p>
-              © {currentYear} {RESTAURANT_INFO.name}. Todos los derechos reservados.
-            </p>
-            <p>
-              Hecho con ❤️ en Cartagena de Indias
-            </p>
-          </div>
+        {/* Copyright */}
+        <div className="mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+          <p>© {new Date().getFullYear()} Michelangelo's. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>

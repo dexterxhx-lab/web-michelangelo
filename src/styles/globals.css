@@ -1,63 +1,363 @@
+/* Buddha Pizza Design System - Extracted from Audit */
+
+:root {
+  /* Colors - New Brand Identity (Dark & Elegant) */
+  --color-bg-sidebar: #050505;
+  /* Deep Black for Sidebar */
+  --color-bg-main: #121212;
+  /* Soft Black for Body */
+  --color-bg-card: #1E1E1E;
+  /* Dark Grey for Cards */
+
+  --color-text-primary: #F5F5F5;
+  /* Smoke White */
+  --color-text-secondary: #B0B0B0;
+  /* Platinum Grey */
+  --color-text-muted: #6B7280;
+  /* Muted Text */
+
+  /* Brand Accents */
+  --color-primary: #E65100;
+  /* Naranja Brasa (Main Action) */
+  --color-primary-hover: #FF6F00;
+  /* Brighter Orange (Hover) */
+  --color-secondary: #C68E5F;
+  /* Cobre Metálico (Borders/Text) */
+  --color-accent: #8C1818;
+  /* Crimson Red (Subtle Details) */
+
+  /* Typography */
+  --font-primary: 'PF Din Text Comp Pro', 'Montserrat', sans-serif;
+
+  /* Font Sizes */
+  --font-size-product-title: 20px;
+  --font-size-product-desc: 14px;
+  --font-size-button: 16px;
+  --font-size-price: 24px;
+
+  /* Spacing */
+  --sidebar-width: 175px;
+  --product-card-gap: 32px;
+
+  /* Effects - Harmonized with Logo */
+  --glow-primary: 0 0 30px rgba(230, 81, 0, 0.4);
+  /* Orange Ember Glow */
+  --glow-secondary: 0 0 20px rgba(198, 142, 95, 0.2);
+  /* Soft Copper GLow */
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  /* Deep Shadow */
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* Global Styles */
+body {
+  font-family: var(--font-primary);
+  background-color: var(--color-bg-main);
+  color: var(--color-text-primary);
+}
 
-@layer base {
-  :root {
-    --primary: #FF6B35;
-    --primary-dark: #E55A2B;
-    --bg-main: #FFFFFF;
-    --text-dark: #000000;
-    --text-muted: #6B7280;
+/* Dark Mode */
+/* Dark Mode */
+.dark body {
+  background-color: var(--color-bg-main);
+  /* Usar Graphite (#1A1A1A) */
+  color: var(--color-text-primary);
+}
 
-    /* Font smoothing */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+/* Sidebar Glow Effect */
+.sidebar-glow {
+  box-shadow: var(--glow-primary);
+}
+
+/* Product Card Styles */
+.product-card {
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  border-radius: 16px;
+  border: 1px solid rgba(198, 142, 95, 0.1);
+  /* Subtle Copper Border */
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(198, 142, 95, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-card:hover::before {
+  opacity: 1;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--card-shadow), 0 0 20px rgba(198, 142, 95, 0.2);
+  border-color: var(--color-secondary);
+  /* Full Copper Border on Hover */
+}
+
+/* Button Styles - Black with Hand Icon */
+/* Button Styles */
+.btn-order {
+  background-color: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-button);
+  font-weight: 600;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-order::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn-order:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-order:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--glow-primary);
+  transform: scale(1.02);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3);
   }
 
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply text-text-dark font-sans antialiased;
-    background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #FAFCFF 60%, #E6F0FF 100%);
-    min-height: 100vh;
-    transition: background 0.3s ease;
-  }
-
-  .dark body {
-    background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #0a0a0a 60%, #000000 100%);
-    @apply text-white;
-  }
-
-  html {
-    scroll-behavior: smooth;
+  50% {
+    box-shadow: 0 0 30px rgba(230, 81, 0, 0.6);
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* New Badge - Copper with Jagged Edges */
+.badge-new {
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 12px;
+  clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0% 90%, 0% 10%);
+}
+
+/* Category Filter Icons */
+.category-icon {
+  width: 40px;
+  height: 40px;
+  transition: all 0.2s;
+}
+
+.category-icon:hover {
+  transform: scale(1.1);
+}
+
+/* Interactive Icons - Enhanced Hover */
+.icon-interactive {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.icon-interactive:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 8px rgba(230, 81, 0, 0.5));
+}
+
+.icon-interactive:active {
+  transform: scale(1.05);
+}
+
+/* Floating Elements Animation (Hero) */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
   }
 
-  /* Custom scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.floating {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Responsive Grid */
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--product-card-gap);
+}
+
+@media (min-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Preloader Override */
+.preloader {
+  background: #000;
+}
+
+/* Touch Target - Minimum 44x44px for mobile accessibility */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Prevent horizontal overflow on mobile */
+body {
+  overflow-x: hidden;
+}
+
+.container {
+  max-width: 100%;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================
+   ACCESSIBILITY IMPROVEMENTS
+   Based on audit recommendations
+   ============================================ */
+
+/* Focus States - WCAG AAA Compliant */
+*:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  transition: outline-offset 0.2s ease;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline-offset: 4px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* Skip to Content Link - Keyboard Navigation */
+.skip-to-content {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  background: var(--color-accent-blue);
+  color: white;
+  padding: 12px 20px;
+  z-index: 9999;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+  font-weight: bold;
+  transition: top 0.3s ease;
+}
+
+.skip-to-content:focus {
+  top: 0;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  *:focus-visible {
+    outline-width: 4px;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
-  .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-gray-100 rounded-full;
+  html {
+    scroll-behavior: auto;
   }
+}
 
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-primary/30 rounded-full hover:bg-primary/50;
-  }
+/* Screen Reader Only Content */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
 
-  /* Gradient text */
-  .gradient-text {
-    @apply bg-gradient-to-br from-primary to-primary-light bg-clip-text text-transparent;
-  }
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
 }

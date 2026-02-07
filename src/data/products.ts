@@ -1,5 +1,7 @@
 import { Product, Category } from '@/types';
 
+const ASSET_URL = 'https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo';
+
 export const categories: Category[] = [
   {
     id: 'menu-ejecutivo',
@@ -62,19 +64,21 @@ export const products: Product[] = [
   {
     id: 'menu-pechuga-grille',
     name: 'Pechuga al Grille / Champiñones',
-    description: 'Pechuga jugosa acompañada con arroz, ensalada fresca, granos y sopa del día',
+    description: '💼 ALMUERZO EJECUTIVO | Pechuga de pollo jugosa a la parrilla o en salsa de champiñones, acompañada de arroz aromático, ensalada fresca del día, granos caseros y sopa caliente. Comida completa y balanceada. ¡Lista en 15 minutos!',
     sizes: [{ size: 'unico', price: 25000 }],
-    image: '/images/menu-ejecutivo/pechuga-grille.jpg',
+    image: `${ASSET_URL}/images/menu-ejecutivo/pechuga-grille.png`,
     category: 'menu-ejecutivo',
     ingredients: ['Pechuga de pollo', 'Champiñones', 'Arroz', 'Ensalada', 'Granos', 'Sopa'],
-    popular: true
+    popular: true,
+    badge: 'best-seller',
+    ordersToday: 127
   },
   {
     id: 'menu-carne-encebollada',
     name: 'Carne Encebollada',
     description: 'Carne tierna con cebolla caramelizada, arroz, ensalada, granos y sopa',
     sizes: [{ size: 'unico', price: 25000 }],
-    image: '/images/menu-ejecutivo/carne-encebollada.jpg',
+    image: `${ASSET_URL}/images/menu-ejecutivo/carne-encebollada.png`,
     category: 'menu-ejecutivo',
     ingredients: ['Carne de res', 'Cebolla', 'Arroz', 'Ensalada', 'Granos', 'Sopa']
   },
@@ -83,19 +87,19 @@ export const products: Product[] = [
     name: 'Mojarra Roja',
     description: 'Mojarra frita acompañada con arroz con coco, ensalada, patacones y sopa',
     sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/menu-ejecutivo/mojarra-roja.jpg',
+    image: `${ASSET_URL}/images/menu-ejecutivo/mojarra-roja.png`,
     category: 'menu-ejecutivo',
-    ingredients: ['Mojarra', 'Arroz con coco', 'Ensalada', 'Patacones', 'Sopa'],
-    popular: true
+  ingredients: ['Mojarra', 'Arroz con coco', 'Ensalada', 'Patacones', 'Sopa'],
+  popular: true
   },
 
-  // ASADOS
-  {
-    id: 'asado-cerdo',
+// ASADOS
+{
+  id: 'asado-cerdo',
     name: 'Cerdo a la Plancha',
-    description: 'Carne de cerdo jugosa a la plancha con papas al vapor y ensalada fresca',
-    sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/asados/cerdo.jpg',
+      description: 'Carne de cerdo jugosa a la plancha con papas al vapor y ensalada fresca',
+        sizes: [{ size: 'unico', price: 35000 }],
+    image: `${ASSET_URL}/images/asados/cerdo.png`,
     category: 'asados',
     ingredients: ['Cerdo', 'Papas al vapor', 'Ensalada']
   },
@@ -104,17 +108,17 @@ export const products: Product[] = [
     name: 'Carne a la Plancha',
     description: 'Carne de res término al gusto con papas al vapor y ensalada',
     sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/asados/carne.jpg',
-    category: 'asados',
+    image: `${ASSET_URL}/images/asados/carne.png`,
+  category: 'asados',
     ingredients: ['Carne de res', 'Papas al vapor', 'Ensalada'],
-    popular: true
-  },
-  {
-    id: 'asado-pollo',
+      popular: true
+},
+{
+  id: 'asado-pollo',
     name: 'Pollo a la Plancha',
-    description: 'Pechuga de pollo a la plancha con papas al vapor y ensalada',
-    sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/asados/pollo.jpg',
+      description: 'Pechuga de pollo a la plancha con papas al vapor y ensalada',
+        sizes: [{ size: 'unico', price: 35000 }],
+    image: `${ASSET_URL}/images/asados/pollo.png`,
     category: 'asados',
     ingredients: ['Pollo', 'Papas al vapor', 'Ensalada']
   },
@@ -125,38 +129,41 @@ export const products: Product[] = [
     name: 'Cóctel de Camarones',
     description: 'Camarones frescos en salsa especial acompañados con chips de plátano',
     sizes: [{ size: 'unico', price: 25000 }],
-    image: '/images/entradas/coctel-camarones.jpg',
-    category: 'entradas',
+    image: `${ASSET_URL}/images/entradas/coctel-camarones.png`,
+  category: 'entradas',
     ingredients: ['Camarones', 'Salsa especial', 'Chips de plátano'],
-    popular: true
-  },
-  {
-    id: 'entrada-deditos-queso',
+      popular: true
+},
+{
+  id: 'entrada-deditos-queso',
     name: 'Deditos de Queso y Bocadillo',
-    description: 'Crujientes deditos rellenos de queso y bocadillo',
-    sizes: [{ size: 'unico', price: 12000 }],
-    image: '/images/entradas/deditos-queso.jpg',
+      description: 'Crujientes deditos rellenos de queso y bocadillo',
+        sizes: [{ size: 'unico', price: 12000 }],
+    image: `${ASSET_URL}/images/entradas/deditos-queso.png`,
     category: 'entradas',
-    ingredients: ['Queso', 'Bocadillo', 'Masa crujiente']
+    ingredients: ['Queso', 'Bocadillo', 'Masa crujiente'],
+    vegetarian: true
   },
 
   // LASAGNA
   {
     id: 'lasagna-carne',
     name: 'Lasagna de Carne',
-    description: 'Capas de pasta con salsa de carne molida y queso gratinado',
+    description: '✨ RECETA DE LA NONNA | Capas perfectas de pasta artesanal, salsa bolognesa cocinada por 4 horas con carne selecta, y queso mozzarella gratinado al punto exacto. Cada bocado es un viaje a Italia.',
     sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/lasagna/carne.jpg',
-    category: 'lasagna',
+    image: `${ASSET_URL}/images/lasagna/carne.png`,
+  category: 'lasagna',
     ingredients: ['Pasta', 'Carne molida', 'Salsa de tomate', 'Queso mozarella'],
-    popular: true
-  },
-  {
-    id: 'lasagna-pollo',
+      popular: true,
+        badge: 'top-rated',
+          ordersToday: 89
+},
+{
+  id: 'lasagna-pollo',
     name: 'Lasagna de Pollo',
-    description: 'Lasagna con pollo desmechado y queso gratinado',
-    sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/lasagna/pollo.jpg',
+      description: 'Lasagna con pollo desmechado y queso gratinado',
+        sizes: [{ size: 'unico', price: 35000 }],
+    image: `${ASSET_URL}/images/lasagna/pollo.png`,
     category: 'lasagna',
     ingredients: ['Pasta', 'Pollo desmechado', 'Salsa bechamel', 'Queso']
   },
@@ -165,18 +172,18 @@ export const products: Product[] = [
     name: 'Lasagna Mixta',
     description: 'Combinación perfecta de carne y pollo con queso gratinado',
     sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/lasagna/mixta.jpg',
-    category: 'lasagna',
+    image: `${ASSET_URL}/images/lasagna/mixta.png`,
+  category: 'lasagna',
     ingredients: ['Pasta', 'Carne', 'Pollo', 'Queso mozarella']
-  },
+},
 
-  // PASTAS
-  {
-    id: 'pasta-carbonara',
+// PASTAS
+{
+  id: 'pasta-carbonara',
     name: 'Pasta a la Carbonara',
-    description: 'Pasta cremosa con salsa blanca y tocineta crujiente',
-    sizes: [{ size: 'unico', price: 30000 }],
-    image: '/images/pastas/carbonara.jpg',
+      description: '👨‍🍳 FAVORITA DEL CHEF | Pasta al dente bañada en nuestra cremosa salsa carbonara casera, coronada con tocineta artesanal crujiente y parmesano rallado al momento. Pura indulgencia.',
+        sizes: [{ size: 'unico', price: 30000 }],
+    image: `${ASSET_URL}/images/pastas/carbonara.png`,
     category: 'pastas',
     ingredients: ['Pasta', 'Salsa blanca', 'Tocineta', 'Parmesano'],
     popular: true
@@ -184,49 +191,51 @@ export const products: Product[] = [
   {
     id: 'pasta-camarones',
     name: 'Pasta con Camarones',
-    description: 'Pasta en salsa especial con camarones salteados',
+    description: '🦐 LUJO MARINO | Camarones frescos salteados al ajillo sobre pasta en nuestra salsa secreta de mariscos. Un plato que te transporta a la costa mediterránea. ¡Experiencia gourmet!',
     sizes: [{ size: 'unico', price: 35000 }],
-    image: '/images/pastas/camarones.jpg',
-    category: 'pastas',
+    image: `${ASSET_URL}/images/pastas/camarones.png`,
+  category: 'pastas',
     ingredients: ['Pasta', 'Camarones', 'Salsa especial', 'Ajo'],
-    popular: true
-  },
+      popular: true
+},
 
-  // PIZZAS TRADICIONALES
-  {
-    id: 'pizza-jamon-queso',
+// PIZZAS TRADICIONALES
+{
+  id: 'pizza-jamon-queso',
     name: 'Jamón y Queso',
-    description: 'Clásica pizza con jamón y abundante queso mozarella',
-    sizes: [
-      { size: 'small', price: 32500 },
-      { size: 'large', price: 56500 }
-    ],
-    image: '/images/pizzas-tradicionales/jamon-queso.jpg',
+      description: 'Clásica pizza con jamón y abundante queso mozarella',
+        sizes: [
+          { size: 'small', price: 32500 },
+          { size: 'large', price: 56500 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/jamon-queso.png`,
     category: 'pizzas-tradicionales',
     ingredients: ['Jamón', 'Queso mozarella', 'Salsa de tomate']
   },
   {
     id: 'pizza-pepperoni',
     name: 'Pepperoni',
-    description: 'Pizza con rodajas de pepperoni y queso mozarella',
+    description: '🔥 LA MÁS PEDIDA | Generosas rodajas de pepperoni premium sobre una cama de queso mozzarella derretido. Horneada a la perfección en horno de piedra. ¡Imposible resistirse!',
     sizes: [
       { size: 'small', price: 36000 },
       { size: 'large', price: 66000 }
     ],
-    image: '/images/pizzas-tradicionales/pepperoni.jpg',
-    category: 'pizzas-tradicionales',
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pepperoni.png`,
+  category: 'pizzas-tradicionales',
     ingredients: ['Pepperoni', 'Queso mozarella', 'Salsa de tomate'],
-    popular: true
-  },
-  {
-    id: 'pizza-maiz-tocineta',
+      popular: true,
+        badge: 'best-seller',
+          ordersToday: 156
+},
+{
+  id: 'pizza-maiz-tocineta',
     name: 'Maíz Tocineta',
-    description: 'Pizza con maíz dulce, tocineta crujiente y queso',
-    sizes: [
-      { size: 'small', price: 39000 },
-      { size: 'large', price: 65000 }
-    ],
-    image: '/images/pizzas-tradicionales/maiz-tocineta.jpg',
+      description: 'Pizza con maíz dulce, tocineta crujiente y queso',
+        sizes: [
+          { size: 'small', price: 39000 },
+          { size: 'large', price: 65000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/maiz-tocineta.jpg`,
     category: 'pizzas-tradicionales',
     ingredients: ['Maíz', 'Tocineta', 'Queso mozarella']
   },
@@ -238,19 +247,19 @@ export const products: Product[] = [
       { size: 'small', price: 41000 },
       { size: 'large', price: 68000 }
     ],
-    image: '/images/pizzas-tradicionales/pollo-vegetales.jpg',
-    category: 'pizzas-tradicionales',
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pollo-vegetales.jpg`,
+  category: 'pizzas-tradicionales',
     ingredients: ['Pollo', 'Champiñones', 'Pimentón', 'Cebolla', 'Maíz']
-  },
-  {
-    id: 'pizza-hawaiana',
+},
+{
+  id: 'pizza-hawaiana',
     name: 'Hawaiana',
-    description: 'La clásica combinación de jamón, piña y queso',
-    sizes: [
-      { size: 'small', price: 33500 },
-      { size: 'large', price: 54500 }
-    ],
-    image: '/images/pizzas-tradicionales/hawaiana.jpg',
+      description: '🍍 CLÁSICO IRRESISTIBLE | El equilibrio perfecto entre lo dulce y lo salado. Jamón ahumado premium, piña jugosa y queso mozzarella que se derrite en tu boca. La favorita de generaciones.',
+        sizes: [
+          { size: 'small', price: 33500 },
+          { size: 'large', price: 54500 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/hawaiana.png`,
     category: 'pizzas-tradicionales',
     ingredients: ['Jamón', 'Piña', 'Queso mozarella']
   },
@@ -262,19 +271,19 @@ export const products: Product[] = [
       { size: 'small', price: 30000 },
       { size: 'large', price: 51000 }
     ],
-    image: '/images/pizzas-tradicionales/bocadillo-queso.jpg',
-    category: 'pizzas-tradicionales',
+    image: `${ASSET_URL}/images/pizzas-tradicionales/bocadillo-queso.jpg`,
+  category: 'pizzas-tradicionales',
     ingredients: ['Bocadillo', 'Queso mozarella']
-  },
-  {
-    id: 'pizza-pollo-champinones',
+},
+{
+  id: 'pizza-pollo-champinones',
     name: 'Pollo Champiñones',
-    description: 'Pizza con pollo tierno y champiñones frescos',
-    sizes: [
-      { size: 'small', price: 39000 },
-      { size: 'large', price: 67000 }
-    ],
-    image: '/images/pizzas-tradicionales/pollo-champinones.jpg',
+      description: 'Pizza con pollo tierno y champiñones frescos',
+        sizes: [
+          { size: 'small', price: 39000 },
+          { size: 'large', price: 67000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pollo-champinones.jpg`,
     category: 'pizzas-tradicionales',
     ingredients: ['Pollo', 'Champiñones', 'Queso mozarella']
   },
@@ -286,19 +295,19 @@ export const products: Product[] = [
       { size: 'small', price: 41000 },
       { size: 'large', price: 68000 }
     ],
-    image: '/images/pizzas-tradicionales/pollo-cabano.jpg',
-    category: 'pizzas-tradicionales',
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pollo-cabano.jpg`,
+  category: 'pizzas-tradicionales',
     ingredients: ['Pollo', 'Cabano', 'Queso mozarella']
-  },
-  {
-    id: 'pizza-hawaiana-especial',
+},
+{
+  id: 'pizza-hawaiana-especial',
     name: 'Hawaiana Especial',
-    description: 'Hawaiana mejorada con jamón, tocineta, piña y queso',
-    sizes: [
-      { size: 'small', price: 35000 },
-      { size: 'large', price: 65000 }
-    ],
-    image: '/images/pizzas-tradicionales/hawaiana-especial.jpg',
+      description: 'Hawaiana mejorada con jamón, tocineta, piña y queso',
+        sizes: [
+          { size: 'small', price: 35000 },
+          { size: 'large', price: 65000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/hawaiana-especial.jpg`,
     category: 'pizzas-tradicionales',
     ingredients: ['Jamón', 'Tocineta', 'Piña', 'Queso mozarella']
   },
@@ -310,19 +319,19 @@ export const products: Product[] = [
       { size: 'small', price: 40000 },
       { size: 'large', price: 69000 }
     ],
-    image: '/images/pizzas-tradicionales/pepperoni-jamon-cabano.jpg',
-    category: 'pizzas-tradicionales',
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pepperoni-jamon-cabano.jpg`,
+  category: 'pizzas-tradicionales',
     ingredients: ['Pepperoni', 'Jamón', 'Cabano', 'Queso mozarella']
-  },
-  {
-    id: 'pizza-pollo-chorizo',
+},
+{
+  id: 'pizza-pollo-chorizo',
     name: 'Pollo Chorizo',
-    description: 'Pizza con pollo y chorizo especiado',
-    sizes: [
-      { size: 'small', price: 39000 },
-      { size: 'large', price: 67000 }
-    ],
-    image: '/images/pizzas-tradicionales/pollo-chorizo.jpg',
+      description: 'Pizza con pollo y chorizo especiado',
+        sizes: [
+          { size: 'small', price: 39000 },
+          { size: 'large', price: 67000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-tradicionales/pollo-chorizo.jpg`,
     category: 'pizzas-tradicionales',
     ingredients: ['Pollo', 'Chorizo', 'Queso mozarella']
   },
@@ -331,25 +340,27 @@ export const products: Product[] = [
   {
     id: 'pizza-april-oneil',
     name: "April O'Neil",
-    description: 'Pizza de mariscos con camarones, pulpo, mejillones, pimentones y cebolla',
+    description: '🌊 TESORO DEL MAR | La pizza más exclusiva de Cartagena. Camarones tigre, pulpo tierno, mejillones frescos, pimentones asados y cebolla caramelizada. Una sinfonía de sabores del océano. ⭐ Edición limitada',
     sizes: [
       { size: 'small', price: 52000 },
       { size: 'large', price: 91000 }
     ],
-    image: '/images/pizzas-especiales/april-oneil.jpg',
-    category: 'pizzas-especiales',
+    image: `${ASSET_URL}/images/products/pizza-april-oneil.png`,
+  category: 'pizzas-especiales',
     ingredients: ['Camarones', 'Pulpo', 'Mejillones', 'Pimentón', 'Cebolla'],
-    popular: true
-  },
-  {
-    id: 'pizza-maestro-splinter',
+      popular: true,
+        badge: 'limited',
+          ordersToday: 34
+},
+{
+  id: 'pizza-maestro-splinter',
     name: 'Maestro Splinter',
-    description: 'Camarones al ajillo con tocineta, cebolla y champiñones',
-    sizes: [
-      { size: 'small', price: 51000 },
-      { size: 'large', price: 88000 }
-    ],
-    image: '/images/pizzas-especiales/maestro-splinter.jpg',
+      description: '🥷 SABIDURÍA NINJA | Camarones jumbo al ajillo con tocineta ahumada, cebolla dulce y champiñones portobello. La combinación perfecta de mar y tierra que el Maestro Splinter aprobaría. ¡Sensación única!',
+        sizes: [
+          { size: 'small', price: 51000 },
+          { size: 'large', price: 88000 }
+        ],
+    image: `${ASSET_URL}/images/products/pizza-maestro-splinter.png`,
     category: 'pizzas-especiales',
     ingredients: ['Camarones al ajillo', 'Tocineta', 'Cebolla', 'Champiñones'],
     popular: true
@@ -362,19 +373,19 @@ export const products: Product[] = [
       { size: 'small', price: 43500 },
       { size: 'large', price: 78000 }
     ],
-    image: '/images/pizzas-especiales/kawabonga.jpg',
-    category: 'pizzas-especiales',
+    image: `${ASSET_URL}/images/pizzas-especiales/kawabonga.jpg`,
+  category: 'pizzas-especiales',
     ingredients: ['Cebolla caramelizada', 'Vino tinto', 'Tocineta']
-  },
-  {
-    id: 'pizza-nueva-york',
+},
+{
+  id: 'pizza-nueva-york',
     name: 'Nueva York',
-    description: 'Pollo en salsa BBQ con pimentón, maíz y cebolla',
-    sizes: [
-      { size: 'small', price: 43500 },
-      { size: 'large', price: 78000 }
-    ],
-    image: '/images/pizzas-especiales/nueva-york.jpg',
+      description: 'Pollo en salsa BBQ con pimentón, maíz y cebolla',
+        sizes: [
+          { size: 'small', price: 43500 },
+          { size: 'large', price: 78000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-especiales/nueva-york.jpg`,
     category: 'pizzas-especiales',
     ingredients: ['Pollo BBQ', 'Pimentón', 'Maíz', 'Cebolla']
   },
@@ -386,20 +397,20 @@ export const products: Product[] = [
       { size: 'small', price: 45000 },
       { size: 'large', price: 75000 }
     ],
-    image: '/images/pizzas-especiales/anashi.jpg',
-    category: 'pizzas-especiales',
+    image: `${ASSET_URL}/images/pizzas-especiales/anashi.jpg`,
+  category: 'pizzas-especiales',
     ingredients: ['Carne molida', 'Tomate', 'Cebolla', 'Maíz', 'Nachos', 'Jalapeño'],
-    spicy: true
-  },
-  {
-    id: 'pizza-casey-jones',
+      spicy: true
+},
+{
+  id: 'pizza-casey-jones',
     name: 'Casey Jones',
-    description: 'Pollo y chorizo en salsa ranch con orégano y parmesano',
-    sizes: [
-      { size: 'small', price: 47000 },
-      { size: 'large', price: 82000 }
-    ],
-    image: '/images/pizzas-especiales/casey-jones.jpg',
+      description: 'Pollo y chorizo en salsa ranch con orégano y parmesano',
+        sizes: [
+          { size: 'small', price: 47000 },
+          { size: 'large', price: 82000 }
+        ],
+    image: `${ASSET_URL}/images/pizzas-especiales/casey-jones.jpg`,
     category: 'pizzas-especiales',
     ingredients: ['Pollo', 'Chorizo', 'Salsa ranch', 'Orégano', 'Parmesano']
   },
@@ -411,19 +422,19 @@ export const products: Product[] = [
       { size: 'small', price: 43500 },
       { size: 'large', price: 86000 }
     ],
-    image: '/images/pizzas-especiales/leonardo.jpg',
-    category: 'pizzas-especiales',
+    image: `${ASSET_URL}/images/products/pizza-leonardo.png`,
+  category: 'pizzas-especiales',
     ingredients: ['Cerdo BBQ', 'Cabano', 'Maíz']
-  },
-  {
-    id: 'pizza-rafael',
+},
+{
+  id: 'pizza-rafael',
     name: 'Rafael',
-    description: 'Festival de carnes: pepperoni, tocineta, jamón, cabano y pollo',
-    sizes: [
-      { size: 'small', price: 50000 },
-      { size: 'large', price: 83000 }
-    ],
-    image: '/images/pizzas-especiales/rafael.jpg',
+      description: '🥩 FESTIVAL DE CARNES | Para los verdaderos carnívoros: pepperoni especiado, tocineta crujiente, jamón ahumado, cabano artesanal y pollo marinado. 5 carnes premium en una sola pizza. ¡Rafael la aprobaría! 💪',
+        sizes: [
+          { size: 'small', price: 50000 },
+          { size: 'large', price: 83000 }
+        ],
+    image: `${ASSET_URL}/images/products/pizza-rafael.png`,
     category: 'pizzas-especiales',
     ingredients: ['Pepperoni', 'Tocineta', 'Jamón', 'Cabano', 'Pollo'],
     popular: true
@@ -436,23 +447,25 @@ export const products: Product[] = [
       { size: 'small', price: 43500 },
       { size: 'large', price: 71500 }
     ],
-    image: '/images/pizzas-especiales/donatello.jpg',
-    category: 'pizzas-especiales',
+    image: `${ASSET_URL}/images/pizzas-especiales/donatello.jpg`,
+  category: 'pizzas-especiales',
     ingredients: ['Queso azul', 'Parmesano', 'Tilsit', 'Mozarella'],
-    vegetarian: true
-  },
-  {
-    id: 'pizza-michelangelo',
+      vegetarian: true
+},
+{
+  id: 'pizza-michelangelo',
     name: 'Michelangelo',
-    description: 'La súper especial: pepperoni, tocineta, cabano, jamón, pollo y pimentón',
-    sizes: [
-      { size: 'small', price: 50000 },
-      { size: 'large', price: 90000 }
-    ],
-    image: '/images/pizzas-especiales/michelangelo.jpg',
+      description: '🎨 OBRA MAESTRA | Nuestra creación insignia que lleva el nombre del restaurante. 6 ingredientes premium perfectamente balanceados: pepperoni, tocineta, cabano, jamón, pollo y pimentón asado. ¡La pizza que nos hizo famosos! 🏆',
+        sizes: [
+          { size: 'small', price: 50000 },
+          { size: 'large', price: 90000 }
+        ],
+    image: `${ASSET_URL}/images/products/pizza-michelangelo.png`,
     category: 'pizzas-especiales',
     ingredients: ['Pepperoni', 'Tocineta', 'Cabano', 'Jamón', 'Pollo', 'Pimentón'],
-    popular: true
+    popular: true,
+    badge: 'chef-special',
+    ordersToday: 92
   },
 
   // BORDES
@@ -464,21 +477,23 @@ export const products: Product[] = [
       { size: 'small', price: 14000 },
       { size: 'large', price: 16000 }
     ],
-    image: '/images/bordes/queso.jpg',
-    category: 'bordes',
-    ingredients: ['Queso mozarella']
-  },
-  {
-    id: 'borde-queso-bocadillo',
+    image: `${ASSET_URL}/images/bordes/queso.jpg`,
+  category: 'bordes',
+    ingredients: ['Queso mozarella'],
+      vegetarian: true
+},
+{
+  id: 'borde-queso-bocadillo',
     name: 'Borde Queso + Bocadillo',
-    description: 'Borde mixto con queso y bocadillo',
-    sizes: [
-      { size: 'small', price: 15000 },
-      { size: 'large', price: 17000 }
-    ],
-    image: '/images/bordes/queso-bocadillo.jpg',
+      description: 'Borde mixto con queso y bocadillo',
+        sizes: [
+          { size: 'small', price: 15000 },
+          { size: 'large', price: 17000 }
+        ],
+    image: `${ASSET_URL}/images/bordes/queso-bocadillo.jpg`,
     category: 'bordes',
-    ingredients: ['Queso', 'Bocadillo']
+    ingredients: ['Queso', 'Bocadillo'],
+    vegetarian: true
   },
 
   // BEBIDAS
@@ -487,36 +502,39 @@ export const products: Product[] = [
     name: 'Limonada Natural',
     description: 'Refrescante limonada natural',
     sizes: [{ size: 'unico', price: 10000 }],
-    image: '/images/bebidas/limonada-natural.jpg',
-    category: 'bebidas',
-    ingredients: ['Limón', 'Agua', 'Azúcar']
-  },
-  {
-    id: 'bebida-limonada-cerezada',
+    image: `${ASSET_URL}/images/bebidas/limonada-natural.png`,
+  category: 'bebidas',
+    ingredients: ['Limón', 'Agua', 'Azúcar'],
+      vegetarian: true
+},
+{
+  id: 'bebida-limonada-cerezada',
     name: 'Limonada de Cerezada',
-    description: 'Limonada con toque de cereza',
-    sizes: [{ size: 'unico', price: 12000 }],
-    image: '/images/bebidas/limonada-cerezada.jpg',
+      description: 'Limonada con toque de cereza',
+        sizes: [{ size: 'unico', price: 12000 }],
+    image: `${ASSET_URL}/images/bebidas/limonada-cerezada.png`,
     category: 'bebidas',
-    ingredients: ['Limón', 'Cerezada', 'Hielo']
+    ingredients: ['Limón', 'Cerezada', 'Hielo'],
+    vegetarian: true
   },
   {
     id: 'bebida-michelada',
     name: 'Michelada',
     description: 'Cerveza preparada con limón y especias',
     sizes: [{ size: 'unico', price: 14000 }],
-    image: '/images/bebidas/michelada.jpg',
-    category: 'bebidas',
+    image: `${ASSET_URL}/images/bebidas/michelada.png`,
+  category: 'bebidas',
     ingredients: ['Cerveza', 'Limón', 'Sal', 'Especias'],
-    popular: true
-  },
-  {
-    id: 'bebida-mojito-clasico',
+      popular: true
+},
+{
+  id: 'bebida-mojito-clasico',
     name: 'Mojito Clásico',
-    description: 'Refrescante mojito con hierbabuena',
-    sizes: [{ size: 'unico', price: 25000 }],
-    image: '/images/bebidas/mojito.jpg',
-    category: 'bebidas',
-    ingredients: ['Ron', 'Hierbabuena', 'Limón', 'Soda']
-  }
+      description: 'Refrescante mojito con hierbabuena',
+        sizes: [{ size: 'unico', price: 25000 }],
+    image: `${ASSET_URL}/images/bebidas/mojito.png`,
+            category: 'bebidas',
+              ingredients: ['Ron', 'Hierbabuena', 'Limón', 'Soda'],
+                vegetarian: true
+}
 ];

@@ -19,8 +19,10 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [showProactiveBubble, setShowProactiveBubble] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatEngine = useRef(new ChatbotEngine(locale));
+  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Scroll al final cuando hay nuevos mensajes
   useEffect(() => {
@@ -41,6 +43,26 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
   useEffect(() => {
     chatEngine.current = new ChatbotEngine(locale);
   }, [locale]);
+
+  // Proactive message after 30 seconds of inactivity
+  useEffect(() => {
+    if (!isOpen && !showProactiveBubble) {
+      inactivityTimerRef.current = setTimeout(() => {
+        setShowProactiveBubble(true);
+      }, 30000); // 30 seconds
+    }
+
+    return () => {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+    };
+  }, [isOpen, showProactiveBubble]);
+
+  const handleOpenChat = () => {
+    setIsOpen(true);
+    setShowProactiveBubble(false);
+  };
 
   const handleSendMessage = () => {
     if (!inputText.trim()) return;
@@ -82,6 +104,36 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
 
   return (
     <>
+      {/* Proactive Message Bubble */}
+      <AnimatePresence>
+        {showProactiveBubble && !isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.8 }}
+            className="fixed bottom-40 right-6 z-30 max-w-xs"
+          >
+            <div className="bg-gradient-to-br from-[#1A1A1A] to-[#2C2C2C] text-white p-4 rounded-2xl shadow-2xl border border-primary/30 relative">
+              <button
+                onClick={() => setShowProactiveBubble(false)}
+                className="absolute -top-2 -right-2 w-6 h-6 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center text-xs"
+              >
+                ×
+              </button>
+              <p className="text-sm">
+                👋 ¿Necesitas ayuda para elegir? ¡Pregúntame lo que quieras!
+              </p>
+              <button
+                onClick={handleOpenChat}
+                className="mt-2 w-full bg-primary hover:bg-primary-hover text-white text-sm py-2 px-4 rounded-lg transition-colors"
+              >
+                Abrir chat
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Botón flotante para abrir chat */}
       <AnimatePresence>
         {!isOpen && (
@@ -91,11 +143,11 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
             exit={{ scale: 0 }}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-50 bg-gradient-to-br from-primary to-primary-light text-white p-4 rounded-full shadow-primary-hover group"
+            onClick={handleOpenChat}
+            className="fixed bottom-24 right-6 z-30 bg-gradient-to-br from-primary to-primary-light text-white p-4 rounded-full shadow-primary-hover group"
           >
             <Sparkles className="w-6 h-6" />
-            
+
             {/* Badge "Nuevo" */}
             <span className="absolute -top-1 -right-1 bg-secondary text-text-dark px-2 py-0.5 rounded-full text-xs font-bold">
               IA
@@ -154,11 +206,10 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
                     className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                        message.sender === 'user'
-                          ? 'bg-primary text-white'
-                          : 'bg-white text-text-dark shadow-soft'
-                      }`}
+                      className={`max-w-[80%] rounded-2xl px-4 py-2 ${message.sender === 'user'
+                        ? 'bg-primary text-white'
+                        : 'bg-white text-text-dark shadow-soft'
+                        }`}
                     >
                       <p className="text-sm whitespace-pre-line">{message.text}</p>
                     </div>
@@ -180,6 +231,7 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
                                 src={product.image}
                                 alt={product.name}
                                 fill
+                                sizes="64px"
                                 className="object-cover"
                               />
                             </div>

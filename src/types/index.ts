@@ -1,5 +1,29 @@
 export type CategoryType = 'menu-ejecutivo' | 'asados' | 'entradas' | 'lasagna' | 'pastas' | 'pizzas-tradicionales' | 'pizzas-especiales' | 'bordes' | 'bebidas';
 
+// Nuevas categorías de filtro (estrategia de venta)
+export type MenuFilterCategory =
+  | 'all'           // Todos
+  | 'pizzas'        // Todas las pizzas
+  | 'pastas'        // Pastas
+  | 'lasagnas'      // Lasañas
+  | 'parrilla'      // Asados/Parrilla
+  | 'almuerzos'     // Menú ejecutivo (11am-3pm)
+  | 'bebidas'       // Bebidas
+  | 'entradas';     // Entradas
+
+// Filtros dietéticos
+export type DietaryFilter =
+  | 'all'           // Sin filtro
+  | 'vegetarian'    // Solo vegetales
+  | 'no-vegetarian';// Sin vegetales (con proteína)
+
+export type BadgeType =
+  | 'best-seller'    // Más vendido
+  | 'top-rated'      // 5.0⭐
+  | 'new'            // Nuevo
+  | 'chef-special'   // Especial del chef
+  | 'limited';       // Edición limitada
+
 export interface ProductSize {
   size: 'small' | 'large' | 'unico';
   price: number;
@@ -27,6 +51,9 @@ export interface Product {
   };
   weight?: number; // grams
   diameter?: number; // cm
+  // Popularity badges
+  badge?: BadgeType;
+  ordersToday?: number;
 }
 
 export interface CartItem {
@@ -42,3 +69,31 @@ export interface Category {
   icon: string;
   description: string;
 }
+
+// Review System Types
+export interface Review {
+  id: string;
+  productId: string;
+  userName: string;
+  rating: number; // 1-5
+  comment: string;
+  date: string; // ISO date
+  verified: boolean; // Verified purchase
+  helpful: number; // Number of people who found it helpful
+  images?: string[]; // Optional customer photos
+}
+
+export interface ReviewStats {
+  averageRating: number;
+  totalReviews: number;
+  ratingDistribution: {
+    5: number;
+    4: number;
+    3: number;
+    2: number;
+    1: number;
+  };
+}
+
+export type ReviewFilter = 'all' | '5' | '4' | '3' | '2' | '1' | 'verified';
+
