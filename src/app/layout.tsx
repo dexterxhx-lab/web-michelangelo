@@ -45,6 +45,7 @@ export const metadata: Metadata = {
 
 import Preloader from '@/components/ui/Preloader';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export default function RootLayout({
   children,
@@ -62,6 +63,7 @@ export default function RootLayout({
         >
           <Preloader />
           {children}
+          <SpeedInsights />
         </ThemeProvider>
       </body>
     </html>
