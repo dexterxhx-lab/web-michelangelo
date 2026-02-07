@@ -173,14 +173,14 @@ export default function Navbar({
         </button>
 
         {/* Logo with Glow */}
-        <div className="relative w-16 h-16 flex justify-center items-center">
+        <div className="relative w-20 h-20 flex justify-center items-center">
           {/* Mobile Glow */}
           <div className="absolute inset-0 bg-orange-500/20 blur-[20px] rounded-full scale-150" />
           <Image
             src="/images/logo-mobile.png"
             alt="Michelangelo's"
             fill
-            sizes="64px"
+            sizes="80px"
             className="object-contain relative z-10"
             priority
           />

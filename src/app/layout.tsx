@@ -43,8 +43,8 @@ export const metadata: Metadata = {
   }
 };
 
-import Preloader from '@/components/ui/Preloader';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import PreloaderWrapper from '@/components/ui/PreloaderWrapper';
 
 export default function RootLayout({
   children,
@@ -60,7 +60,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <Preloader />
+          <PreloaderWrapper />
           {children}
         </ThemeProvider>
       </body>
