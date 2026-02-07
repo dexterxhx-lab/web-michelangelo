@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss'
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,6 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Existing brand colors
         primary: '#FF6B35',
         'primary-light': '#FF8C5A',
         'primary-dark': '#E55A2B',
@@ -18,6 +20,13 @@ const config: Config = {
         'bg-card': '#FFFFFF',
         'text-dark': '#2D3142',
         'text-muted': '#6B7280',
+
+        // ⭐ NEW: System colors for UI components
+        border: '#E5E7EB',      // Light gray for borders
+        input: '#E5E7EB',       // Input field borders
+        ring: '#FF6B35',        // Focus ring (brand primary)
+        background: '#FFF9F0',  // Alias to bg-main
+        foreground: '#2D3142',  // Alias to text-dark
       },
       fontFamily: {
         sans: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
@@ -58,4 +67,5 @@ const config: Config = {
   },
   plugins: [],
 }
+
 export default config

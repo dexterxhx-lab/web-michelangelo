@@ -1,75 +1,76 @@
-# 🐳 Dockerfile Optimizado para Next.js 14
-# Multi-stage build para producción
+# 🐳 Dockerfile Optimized for Next.js 15
+# Multi-stage build for production
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# STAGE 1: Dependencies
+# STAGE 1: Dependencies Installation
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-FROM node:18-alpine AS deps
+FROM node:20-alpine AS deps
 
-# Instalar libc6-compat para compatibilidad
+# Install libc6-compat for better compatibility
 RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
-# Copiar archivos de dependencias
+# Copy dependency manifests
 COPY package.json package-lock.json* ./
 
-# Instalar dependencias (incluye devDependencies para el build)
+# Install all dependencies (including devDependencies for build)
+# Note: devDependencies required for TypeScript, Tailwind compilation
 RUN npm install
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# STAGE 2: Builder
+# STAGE 2: Application Builder
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copiar dependencias desde stage anterior
+# Copy dependencies from previous stage
 COPY --from=deps /app/node_modules ./node_modules
 
-# Copiar código fuente
+# Copy application source
 COPY . .
 
-# Variables de entorno para build
-ENV NEXT_TELEMETRY_DISABLED 1
-ENV NODE_ENV production
+# Build-time environment variables
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
 
-# Build de Next.js
+# Execute Next.js build
 RUN npm run build
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# STAGE 3: Runner (Producción)
+# STAGE 3: Production Runner
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-FROM node:18-alpine AS runner
+FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-# Variables de entorno
-ENV NODE_ENV production
-ENV NEXT_TELEMETRY_DISABLED 1
+# Runtime environment variables
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Crear usuario no-root para seguridad
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
 
-# Copiar archivos necesarios desde builder
+# Copy production artifacts
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Cambiar a usuario no-root
+# Switch to non-root user
 USER nextjs
 
-# Exponer puerto
+# Expose application port
 EXPOSE 3000
 
-# Variables de entorno para el puerto
-ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
+# Runtime configuration
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
 
-# Health check
+# Health check endpoint
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+  CMD node -e "require('http').get('http://localhost:3000', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
-# Comando de inicio
+# Start application
 CMD ["node", "server.js"]

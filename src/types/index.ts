@@ -16,6 +16,17 @@ export interface Product {
   popular?: boolean;
   vegetarian?: boolean;
   spicy?: boolean;
+  // Buddha Pizza style fields
+  productCategory?: 'sea' | 'meat' | 'vegetarian' | 'cheese';
+  tags?: ('spicy' | 'light' | 'kids' | 'no-onion' | 'no-olives' | 'no-mushrooms' | 'new' | 'divine')[];
+  nutrition?: {
+    calories: number;
+    carbs: number;
+    protein: number;
+    fat: number;
+  };
+  weight?: number; // grams
+  diameter?: number; // cm
 }
 
 export interface CartItem {

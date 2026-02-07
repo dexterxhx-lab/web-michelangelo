@@ -1,0 +1,12 @@
+export { default as SeaIcon } from './SeaIcon';
+export { default as MeatIcon } from './MeatIcon';
+export { default as VegetarianIcon } from './VegetarianIcon';
+export { default as CheeseIcon } from './CheeseIcon';
+export { default as SpicyIcon } from './SpicyIcon';
+export { default as LightIcon } from './LightIcon';
+export { default as KidsIcon } from './KidsIcon';
+export { default as NoOnionIcon } from './NoOnionIcon';
+export { default as NoOlivesIcon } from './NoOlivesIcon';
+export { default as NoMushroomsIcon } from './NoMushroomsIcon';
+export { default as NewBadgeIcon } from './NewBadgeIcon';
+export { default as DivineIcon } from './DivineIcon';
