@@ -198,7 +198,7 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
             </div>
 
             {/* Mensajes */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-bg-main custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 custom-scrollbar">
               {messages.map((message) => (
                 <div key={message.id}>
                   {/* Mensaje de texto */}
@@ -208,7 +208,7 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
                     <div
                       className={`max-w-[80%] rounded-2xl px-4 py-2 ${message.sender === 'user'
                         ? 'bg-primary text-white'
-                        : 'bg-white text-text-dark shadow-soft'
+                        : 'bg-white text-gray-900 shadow-soft border border-gray-200'
                         }`}
                     >
                       <p className="text-sm whitespace-pre-line">{message.text}</p>

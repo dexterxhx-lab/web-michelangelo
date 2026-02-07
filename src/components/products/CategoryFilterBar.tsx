@@ -219,10 +219,10 @@ export default function CategoryFilterBar({
 
     return (
         <div className={`sticky top-0 z-40 transition-all duration-300 ${showLogo ? 'bg-white/95 dark:bg-black/95 backdrop-blur-md shadow-sm border-b border-gray-100 dark:border-gray-800' : 'bg-transparent border-none'}`}>
-            <div className="container mx-auto px-2 md:px-4">
-                <div className="flex items-center justify-center py-2 overflow-x-auto md:overflow-visible scrollbar-hide">
-                    {/* All filters centered */}
-                    <div className="flex items-center gap-1 md:gap-4">
+            <div className="container mx-auto">
+                <div className="flex items-center justify-start md:justify-center py-2 overflow-x-auto md:overflow-visible scrollbar-hide px-4">
+                    {/* All filters - scrollable on mobile, centered on desktop */}
+                    <div className="flex items-center gap-2 md:gap-4 min-w-max">
                         {[...leftFilters, ...rightFilters].map(renderFilterButton)}
                     </div>
                 </div>
