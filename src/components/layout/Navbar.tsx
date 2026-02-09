@@ -173,7 +173,7 @@ export default function Navbar({
         </button>
 
         {/* Logo with Glow */}
-        <div className="relative w-20 h-20 flex justify-center items-center">
+        <div className="relative w-28 h-28 flex justify-center items-center">
           {/* Mobile Glow */}
           <div className="absolute inset-0 bg-orange-500/20 blur-[20px] rounded-full scale-150" />
           <Image

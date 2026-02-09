@@ -138,24 +138,34 @@ export default function Hero() {
 
     return (
         <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden bg-black">
-            {/* Enhanced gradient background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-orange-900/20 via-black to-orange-900/20" />
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-secondary/10" />
+            {/* Background Video/Image */}
+            <div className="absolute inset-0 z-0">
+                <Image
+                    src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/videos/hero-presentation.webp"
+                    alt="Background Presentation"
+                    fill
+                    className="object-cover opacity-60"
+                    priority
+                    unoptimized
+                />
+            </div>
+
+            {/* Enhanced gradient background - Adjusted for video visibility */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-transparent to-black/80 z-0" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-0" />
 
             {/* Animated glow orbs */}
             <motion.div
                 variants={glowVariants}
                 animate="animate"
-                className="absolute top-1/4 left-1/4 w-64 h-64 bg-orange-500/20 rounded-full blur-[100px]"
+                className="absolute top-1/4 left-1/4 w-64 h-64 bg-orange-500/10 rounded-full blur-[100px] z-0"
             />
             <motion.div
                 variants={glowVariants}
                 animate="animate"
                 style={{ animationDelay: '1.5s' }}
-                className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-amber-500/20 rounded-full blur-[100px]"
+                className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-amber-500/10 rounded-full blur-[100px] z-0"
             />
-
-
 
             {/* Central Logo with Flame */}
             <motion.div
@@ -164,8 +174,8 @@ export default function Hero() {
                 transition={{ duration: 0.8 }}
                 className="relative z-10 text-center"
             >
-                {/* Logo container with flame */}
-                <div className="relative w-72 h-72 md:w-96 md:h-96 mx-auto">
+                {/* Logo container with flame - Increased Size */}
+                <div className="relative w-96 h-96 md:w-[500px] md:h-[500px] mx-auto">
                     {/* Outer glow */}
                     <motion.div
                         animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
@@ -187,14 +197,8 @@ export default function Hero() {
                             priority
                         />
                     </motion.div>
-
-
                 </div>
-
-
             </motion.div>
-
-
         </section>
     );
 }

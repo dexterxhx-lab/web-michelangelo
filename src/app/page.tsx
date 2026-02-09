@@ -7,6 +7,7 @@ import { categories, products } from '@/data/products';
 import { cartUtils } from '@/lib/cart';
 import { Locale, localeStorage, useTranslation } from '@/lib/i18n';
 
+import { fetchMenu } from '@/lib/api';
 import Navbar from '@/components/layout/Navbar';
 import Hero from '@/components/layout/Hero';
 import Footer from '@/components/layout/Footer';
@@ -42,11 +43,39 @@ export default function Home() {
   const [isUpsellOpen, setIsUpsellOpen] = useState(false);
   const [lastAddedProduct, setLastAddedProduct] = useState<Product | null>(null);
 
-  // Cargar carrito y locale desde localStorage
+
+  // State for products
+  const [productsState, setProductsState] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load cart, locale, and fetch menu
   useEffect(() => {
     setCart(cartUtils.getCart());
     setLocale(localeStorage.get());
+
+    // Fetch Menu from API
+    const loadMenu = async () => {
+      try {
+        const remoteProducts = await fetchMenu();
+        if (remoteProducts.length > 0) {
+          setProductsState(remoteProducts);
+        } else {
+          // Fallback to static if API empty (for demo continuity if import failed)
+          setProductsState(products);
+        }
+      } catch (e) {
+        console.error("API Load failed, using static", e);
+        setProductsState(products);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadMenu();
   }, []);
+
+  // Use productsState instead of imported 'products'
+  const displayProducts = productsState;
+
 
   // Cambiar idioma
   const handleLocaleChange = (newLocale: Locale) => {
@@ -70,7 +99,7 @@ export default function Home() {
   const meatKeywords = ['pollo', 'carne', 'cerdo', 'res', 'jamón', 'tocineta', 'pepperoni', 'chorizo', 'cabano', 'camarón', 'camarones', 'pulpo', 'mejillones', 'mojarra', 'pescado'];
 
   // Apply menu category filter
-  let filteredProducts = products;
+  let filteredProducts = displayProducts;
 
   if (menuFilter !== 'all') {
     const allowedCategories = categoryMapping[menuFilter];
