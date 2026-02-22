@@ -1,292 +1,250 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Sparkles } from 'lucide-react';
-import { ChatbotEngine, Message } from '@/lib/chatbot';
-import { Locale } from '@/lib/i18n';
-import { Product } from '@/types';
-import Image from 'next/image';
-import { formatPrice } from '@/lib/cart';
+/**
+ * ChatBot — Shell RAG-ready
+ *
+ * FASE 1: UI shell con estado local de mensajes.
+ *         ChatbotEngine ELIMINADO (era estático con ifs).
+ *
+ * FASE 4: Reemplazar el fetch stub por /api/ai/chat (GPT-4o + pgvector RAG).
+ *
+ * Skill: frontend-design — animación GPU-accelerated, gold glow, CLS=0.
+ * Skill: ui-ux-pro-max — sans emojis como íconos, cursor-pointer, contrast ≥4.5:1.
+ */
 
-interface ChatBotProps {
-  locale?: Locale;
-  onAddToCart?: (product: Product) => void;
+import { useState, useRef, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { MessageCircle, X, Send, Sparkles, Bot } from 'lucide-react'
+
+interface Message {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: Date
 }
 
-export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [inputText, setInputText] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const [showProactiveBubble, setShowProactiveBubble] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatEngine = useRef(new ChatbotEngine(locale));
-  const inactivityTimerRef = useRef<NodeJS.Timeout | null>(null);
+const WELCOME_MESSAGE: Message = {
+  id: 'welcome',
+  role: 'assistant',
+  content: '¡Hola! Soy el asistente de Michelangelo\'s. ¿En qué puedo ayudarte hoy? Puedo recomendarte pizzas, informarte sobre ingredientes o ayudarte a elegir el tamaño perfecto.',
+  timestamp: new Date(),
+}
 
-  // Scroll al final cuando hay nuevos mensajes
+export default function ChatBot() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [input, setInput] = useState('')
+  const [isTyping, setIsTyping] = useState(false)
+  const [showBubble, setShowBubble] = useState(false)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout>>()
+
+  // Proactive bubble after 30s
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    bubbleTimer.current = setTimeout(() => setShowBubble(true), 30_000)
+    return () => clearTimeout(bubbleTimer.current)
+  }, [])
 
-  // Mensaje de bienvenida al abrir
+  // Auto-scroll to latest message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isTyping])
+
+  // Welcome message on first open
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      setTimeout(() => {
-        const greeting = chatEngine.current.processMessage('hola');
-        setMessages([greeting]);
-      }, 500);
+      setTimeout(() => setMessages([WELCOME_MESSAGE]), 400)
     }
-  }, [isOpen]);
+    if (isOpen) inputRef.current?.focus()
+  }, [isOpen, messages.length])
 
-  // Actualizar locale del bot
-  useEffect(() => {
-    chatEngine.current = new ChatbotEngine(locale);
-  }, [locale]);
+  const handleOpen = () => {
+    setIsOpen(true)
+    setShowBubble(false)
+    clearTimeout(bubbleTimer.current)
+  }
 
-  // Proactive message after 30 seconds of inactivity
-  useEffect(() => {
-    if (!isOpen && !showProactiveBubble) {
-      inactivityTimerRef.current = setTimeout(() => {
-        setShowProactiveBubble(true);
-      }, 30000); // 30 seconds
+  const sendMessage = async () => {
+    const text = input.trim()
+    if (!text || isTyping) return
+
+    const userMsg: Message = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      content: text,
+      timestamp: new Date(),
     }
 
-    return () => {
-      if (inactivityTimerRef.current) {
-        clearTimeout(inactivityTimerRef.current);
+    setMessages((prev) => [...prev, userMsg])
+    setInput('')
+    setIsTyping(true)
+
+    try {
+      /**
+       * ──────────────────────────────────────────────────────────────────────
+       * FASE 4 TODO: Replace stub with streaming RAG endpoint:
+       *
+       * const res = await fetch('/api/ai/chat', {
+       *   method: 'POST',
+       *   body: JSON.stringify({ message: text }),
+       * })
+       * const reader = res.body!.getReader()
+       * // stream chunks into assistant message...
+       * ──────────────────────────────────────────────────────────────────────
+       */
+
+      // Fase 1 stub — simula latencia de API
+      await new Promise((r) => setTimeout(r, 900))
+      const assistantMsg: Message = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        content: 'Estoy en modo de configuración. En breve estaré conectado con nuestro menú en tiempo real para darte las mejores recomendaciones. 🍕',
+        timestamp: new Date(),
       }
-    };
-  }, [isOpen, showProactiveBubble]);
-
-  const handleOpenChat = () => {
-    setIsOpen(true);
-    setShowProactiveBubble(false);
-  };
-
-  const handleSendMessage = () => {
-    if (!inputText.trim()) return;
-
-    // Agregar mensaje del usuario
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      text: inputText,
-      sender: 'user',
-      timestamp: new Date()
-    };
-
-    setMessages(prev => [...prev, userMessage]);
-    setInputText('');
-    setIsTyping(true);
-
-    // Simular delay de respuesta del bot
-    setTimeout(() => {
-      const botResponse = chatEngine.current.processMessage(inputText);
-      setMessages(prev => [...prev, botResponse]);
-      setIsTyping(false);
-    }, 800);
-  };
-
-  const handleQuickReply = (value: string) => {
-    handleSendMessage();
-    setInputText(value);
-    setTimeout(() => {
-      handleSendMessage();
-    }, 100);
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
+      setMessages((prev) => [...prev, assistantMsg])
+    } finally {
+      setIsTyping(false)
     }
-  };
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage()
+    }
+  }
 
   return (
     <>
-      {/* Proactive Message Bubble */}
+      {/* Proactive bubble */}
       <AnimatePresence>
-        {showProactiveBubble && !isOpen && (
+        {showBubble && !isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.8 }}
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.8 }}
-            className="fixed bottom-40 right-6 z-30 max-w-xs"
+            exit={{ opacity: 0, y: 12, scale: 0.9 }}
+            className="fixed bottom-40 right-6 z-30 max-w-[260px]"
           >
-            <div className="bg-gradient-to-br from-[#1A1A1A] to-[#2C2C2C] text-white p-4 rounded-2xl shadow-2xl border border-primary/30 relative">
+            <div className="bg-bg-elevated border border-primary/30 text-text-primary px-4 py-3 rounded-2xl shadow-gold-glow relative">
               <button
-                onClick={() => setShowProactiveBubble(false)}
-                className="absolute -top-2 -right-2 w-6 h-6 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center text-xs"
+                onClick={() => setShowBubble(false)}
+                className="absolute -top-2 -right-2 w-5 h-5 bg-bg-card border border-border rounded-full flex items-center justify-center text-text-muted hover:text-text-primary cursor-pointer transition-colors"
+                aria-label="Cerrar"
               >
-                ×
+                <X className="w-3 h-3" />
               </button>
-              <p className="text-sm">
-                👋 ¿Necesitas ayuda para elegir? ¡Pregúntame lo que quieras!
+              <p className="text-sm font-body leading-snug">
+                ¿Te ayudo a elegir la pizza perfecta?
               </p>
               <button
-                onClick={handleOpenChat}
-                className="mt-2 w-full bg-primary hover:bg-primary-hover text-white text-sm py-2 px-4 rounded-lg transition-colors"
+                onClick={handleOpen}
+                className="mt-2 w-full text-xs py-1.5 bg-primary text-bg-main font-semibold rounded-lg cursor-pointer hover:bg-primary-light transition-colors"
               >
-                Abrir chat
+                Abrir asistente
               </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Botón flotante para abrir chat */}
+      {/* Floating trigger button */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={handleOpenChat}
-            className="fixed bottom-24 right-6 z-30 bg-gradient-to-br from-primary to-primary-light text-white p-4 rounded-full shadow-primary-hover group"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleOpen}
+            aria-label="Abrir asistente IA"
+            className="fixed bottom-24 right-6 z-30 w-14 h-14 bg-primary rounded-full shadow-gold-glow
+                       flex items-center justify-center cursor-pointer
+                       hover:bg-primary-light transition-colors duration-200"
+            style={{ willChange: 'transform' }}
           >
-            <Sparkles className="w-6 h-6" />
-
-            {/* Badge "Nuevo" */}
-            <span className="absolute -top-1 -right-1 bg-secondary text-text-dark px-2 py-0.5 rounded-full text-xs font-bold">
+            <Sparkles className="w-6 h-6 text-bg-main" />
+            {/* IA badge */}
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-accent text-white text-[10px] font-mono font-bold rounded-full">
               IA
             </span>
-
-            {/* Tooltip */}
-            <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-text-dark text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              {locale === 'es' ? '¡Pregúntame lo que quieras!' : 'Ask me anything!'}
-            </span>
-
-            {/* Pulse animation */}
-            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20"></span>
+            {/* Pulse ring */}
+            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-20 pointer-events-none" />
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Ventana de chat */}
+      {/* Chat window — GPU-accelerated slide (Antigravity: CLS=0) */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ duration: 0.3 }}
-            className="fixed bottom-6 right-6 z-50 w-[380px] h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="fixed bottom-6 right-6 z-50 w-[360px] h-[560px] bg-bg-elevated border border-border
+                       rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            style={{ willChange: 'transform, opacity' }}
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-primary to-primary-light text-white p-4 flex items-center justify-between">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-bg-card">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                  <Sparkles className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-bold">
-                    {locale === 'es' ? 'Asistente IA' : 'AI Assistant'}
-                  </h3>
-                  <p className="text-xs text-white/80">
-                    {locale === 'es' ? 'En línea • Responde en segundos' : 'Online • Responds in seconds'}
-                  </p>
+                  <p className="font-display text-sm text-text-primary leading-tight">Asistente Michelangelo</p>
+                  <p className="text-[11px] text-text-muted font-mono">En línea · RAG GPT-4o</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                aria-label="Cerrar"
+                className="w-8 h-8 rounded-full hover:bg-border flex items-center justify-center cursor-pointer transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 text-text-muted" />
               </button>
             </div>
 
-            {/* Mensajes */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#1A1A1B] custom-scrollbar">
-              {messages.map((message) => (
-                <div key={message.id}>
-                  {/* Mensaje de texto */}
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin scrollbar-track-bg-card scrollbar-thumb-border">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  {msg.role === 'assistant' && (
+                    <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mr-2 mt-1 flex-shrink-0">
+                      <Bot className="w-3 h-3 text-primary" />
+                    </div>
+                  )}
                   <div
-                    className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm font-body leading-relaxed ${msg.role === 'user'
+                        ? 'bg-primary text-bg-main rounded-tr-sm'
+                        : 'bg-bg-card border border-border text-text-primary rounded-tl-sm'
+                      }`}
                   >
-                    <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-2 ${message.sender === 'user'
-                        ? 'bg-primary text-white'
-                        : 'bg-gray-800/50 text-white shadow-soft border border-gray-700/50'
-                        }`}
-                    >
-                      <p className="text-sm whitespace-pre-line">{message.text}</p>
-                    </div>
+                    {msg.content}
                   </div>
-
-                  {/* Productos recomendados */}
-                  {message.products && message.products.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      {message.products.map((product) => (
-                        <motion.div
-                          key={product.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="bg-white rounded-xl p-3 shadow-soft hover:shadow-medium transition-shadow cursor-pointer"
-                        >
-                          <div className="flex gap-3">
-                            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                              <Image
-                                src={product.image}
-                                alt={product.name}
-                                fill
-                                sizes="64px"
-                                className="object-cover"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-semibold text-sm text-text-dark truncate">
-                                {product.name}
-                              </h4>
-                              <p className="text-xs text-text-muted line-clamp-1">
-                                {product.description}
-                              </p>
-                              <div className="flex items-center justify-between mt-1">
-                                <span className="text-sm font-bold text-primary">
-                                  {formatPrice(product.sizes[0].price)}
-                                </span>
-                                {onAddToCart && (
-                                  <button
-                                    onClick={() => onAddToCart(product)}
-                                    className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary hover:text-white transition-colors"
-                                  >
-                                    {locale === 'es' ? 'Agregar' : 'Add'}
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Quick replies */}
-                  {message.quickReplies && message.quickReplies.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {message.quickReplies.map((reply) => (
-                        <button
-                          key={reply.id}
-                          onClick={() => handleQuickReply(reply.value)}
-                          className="bg-white text-text-dark px-3 py-2 rounded-full text-xs font-medium shadow-soft hover:shadow-medium hover:bg-primary hover:text-white transition-all"
-                        >
-                          {reply.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
               ))}
 
-              {/* Indicador de escritura */}
+              {/* Typing indicator */}
               {isTyping && (
                 <div className="flex justify-start">
-                  <div className="bg-white rounded-2xl px-4 py-3 shadow-soft">
-                    <div className="flex gap-1">
-                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                      <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                  <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mr-2 mt-1 flex-shrink-0">
+                    <Bot className="w-3 h-3 text-primary" />
+                  </div>
+                  <div className="bg-bg-card border border-border rounded-2xl rounded-tl-sm px-4 py-3">
+                    <div className="flex gap-1 items-center h-4">
+                      {[0, 150, 300].map((delay, i) => (
+                        <div
+                          key={i}
+                          className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"
+                          style={{ animationDelay: `${delay}ms` }}
+                        />
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -296,31 +254,34 @@ export default function ChatBot({ locale = 'es', onAddToCart }: ChatBotProps) {
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t border-gray-200 bg-white">
-              <div className="flex gap-2">
+            <div className="px-4 py-3 border-t border-border bg-bg-card">
+              <div className="flex gap-2 items-center">
                 <input
+                  ref={inputRef}
                   type="text"
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder={locale === 'es' ? 'Escribe tu pregunta...' : 'Type your question...'}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Escribe tu pregunta..."
+                  className="flex-1 bg-bg-elevated border border-border text-text-primary placeholder:text-text-muted
+                             text-sm font-body px-4 py-2.5 rounded-xl
+                             focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50
+                             transition-colors"
                 />
                 <button
-                  onClick={handleSendMessage}
-                  disabled={!inputText.trim()}
-                  className="bg-gradient-to-br from-primary to-primary-light text-white p-3 rounded-full hover:shadow-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={sendMessage}
+                  disabled={!input.trim() || isTyping}
+                  aria-label="Enviar mensaje"
+                  className="w-10 h-10 rounded-xl bg-primary text-bg-main flex items-center justify-center cursor-pointer
+                             hover:bg-primary-light transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-5 h-5" />
+                  <Send className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-text-muted text-center mt-2">
-                {locale === 'es' ? 'IA puede cometer errores. Verifica información importante.' : 'AI can make mistakes. Check important information.'}
-              </p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </>
-  );
+  )
 }

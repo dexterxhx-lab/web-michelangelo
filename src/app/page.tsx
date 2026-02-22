@@ -260,13 +260,7 @@ export default function Home() {
 
       {/* ChatBot IA Asesor */}
       <Suspense fallback={null}>
-        <ChatBot
-          locale={locale}
-          onAddToCart={(product) => {
-            // Usar el primer tamaño disponible
-            handleAddToCart(product, product.sizes[0]);
-          }}
-        />
+        <ChatBot />
       </Suspense>
 
       {/* Footer */}
