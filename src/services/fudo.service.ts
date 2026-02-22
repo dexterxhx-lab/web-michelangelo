@@ -52,6 +52,15 @@ export interface FudoOrder {
     created_at: string
 }
 
+export interface FudoOrderRequest {
+    items: FudoOrderItem[]
+    customer_name?: string
+    customer_phone?: string
+    customer_email?: string
+    delivery_address?: string
+    notes?: string
+}
+
 // ─── Service ─────────────────────────────────────────────────────────────────
 
 export const fudoService = {
@@ -77,7 +86,7 @@ export const fudoService = {
     /**
      * Create an order in FUDO. Called by the BullMQ worker (Fase 3).
      */
-    createOrder: (body: { items: FudoOrderItem[] }): Promise<FudoOrder> =>
+    createOrder: (body: FudoOrderRequest): Promise<FudoOrder> =>
         api.post<FudoOrder>(`${FUDO_BASE}/orders`, body, {
             headers: fudoHeaders(),
         }),
