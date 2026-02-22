@@ -17,6 +17,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { searchProducts } from '@/services/rag.service'
+import { checkRateLimit } from '@/server/rateLimit'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -52,6 +53,10 @@ Horario: Lun-Vie 11am-10pm, Sáb-Dom 12pm-11pm
 Domicilios en Cartagena`
 
 export async function POST(req: NextRequest) {
+    // ─── Rate Limit ────────────────────────────────────────
+    const limited = await checkRateLimit(req, '/api/chat', 20)
+    if (limited) return limited
+
     try {
         const { message, history = [] } = await req.json() as {
             message: string
