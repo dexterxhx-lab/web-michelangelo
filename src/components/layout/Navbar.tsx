@@ -1,293 +1,211 @@
-'use client';
+'use client'
 
-import Image from 'next/image';
-import { useState } from 'react';
-import { ShoppingCart, Phone, MapPin, Award, Menu, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import ThemeToggle from '@/components/ui/ThemeToggle';
+/**
+ * Navbar v2 — Zustand-native
+ * Conecta al useCartStore directamente, sin prop drilling.
+ *
+ * Skill: frontend-design — Luxury Italian Dark, sidebar colapsable GPU-accelerated
+ * Skill: ui-ux-pro-max — cursor-pointer, CLS=0, willChange transform
+ */
 
-interface NavbarProps {
-  cartItemCount: number;
-  onCartClick: () => void;
-  locale: string;
-  onLocaleChange: (locale: 'es' | 'en') => void;
-}
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
+import { ShoppingCart, MapPin, Menu, X, Phone } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useCartStore } from '@/store/cart.store'
 
-export default function Navbar({
-  cartItemCount,
-  onCartClick,
-  locale,
-  onLocaleChange,
-}: NavbarProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+export default function Navbar() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const toggleCart = useCartStore((s) => s.toggleCart)
+  const itemCount = useCartStore((s) => s.getItemCount())
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(prev => !prev);
-  };
-
-  const closeMobileMenu = () => {
-    setIsMobileMenuOpen(false);
-  };
+  const navLinks = [
+    { label: 'Menú', href: '/menu', icon: null },
+    { label: 'Zona de Entrega', href: '#location', icon: MapPin },
+    { label: 'Contáctanos', href: 'tel:+573205738588', icon: Phone },
+  ]
 
   return (
     <>
-      {/* Desktop Sidebar - Collapsible */}
+      {/* ─── Desktop Sidebar ─── */}
       <motion.aside
-        initial={{ width: '80px' }}
-        animate={{ width: isMobileMenuOpen ? '250px' : '80px' }}
-        className="hidden md:flex fixed left-0 top-0 h-screen bg-[#1A1A1A] border-r border-[#2C2C2C] shadow-2xl flex-col items-center py-6 z-50 overflow-hidden"
+        initial={{ width: '72px' }}
+        animate={{ width: isSidebarOpen ? '220px' : '72px' }}
+        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+        className="hidden md:flex fixed left-0 top-0 h-screen bg-bg-dark border-r border-border
+                   shadow-xl flex-col items-center py-6 z-40 overflow-hidden"
+        style={{ willChange: 'width' }}
+        aria-label="Navegación lateral"
       >
-        {/* Toggle / Hamburger (Top) */}
+        {/* Toggle */}
         <button
-          onClick={toggleMobileMenu} // Reusing this state for desktop collapse toggle
-          className="mb-8 p-3 text-white hover:bg-white/10 rounded-xl transition-colors"
-          aria-label={isMobileMenuOpen ? "Contraer menú" : "Expandir menú"}
+          onClick={() => setIsSidebarOpen((p) => !p)}
+          aria-label={isSidebarOpen ? 'Contraer menú' : 'Expandir menú'}
+          className="mb-6 p-2.5 text-text-muted hover:text-primary hover:bg-bg-elevated
+                     rounded-xl transition-colors cursor-pointer"
         >
-          {isMobileMenuOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
+          {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
 
-        {/* Navigation Items */}
-        <nav className="flex flex-col gap-6 items-center w-full px-2 flex-1">
-          {/* Menu */}
-          <button className={`flex items-center gap-4 text-white hover:text-primary transition-colors w-full p-2 rounded-xl hover:bg-white/5 ${isMobileMenuOpen ? 'justify-start px-4' : 'justify-center'}`}>
-            <div className="min-w-[40px] flex justify-center">
-              <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="3" y="11" width="18" height="10" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            {isMobileMenuOpen && (
-              <motion.span
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-sm uppercase font-bold tracking-wide whitespace-nowrap"
-              >
-                Menú
-              </motion.span>
-            )}
-          </button>
-
-          {/* Delivery Zone */}
-          <button className={`flex items-center gap-4 text-white hover:text-primary transition-colors w-full p-2 rounded-xl hover:bg-white/5 ${isMobileMenuOpen ? 'justify-start px-4' : 'justify-center'}`}>
-            <div className="min-w-[40px] flex justify-center">
-              <MapPin className="w-8 h-8" />
-            </div>
-            {isMobileMenuOpen && (
-              <motion.span
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-sm uppercase font-bold tracking-wide whitespace-nowrap"
-              >
-                Zona de Entrega
-              </motion.span>
-            )}
-          </button>
-
-          {/* Cart */}
-          <button
-            onClick={onCartClick}
-            className={`flex items-center gap-4 text-white hover:text-primary transition-colors w-full p-2 rounded-xl hover:bg-white/5 relative ${isMobileMenuOpen ? 'justify-start px-4' : 'justify-center'}`}
-          >
-            <div className="min-w-[40px] flex justify-center relative">
-              <ShoppingCart className="w-8 h-8" />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg shadow-orange-500/30">
-                  {cartItemCount}
-                </span>
-              )}
-            </div>
-            {isMobileMenuOpen && (
-              <motion.span
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-sm uppercase font-bold tracking-wide whitespace-nowrap"
-              >
-                Carrito
-              </motion.span>
-            )}
-          </button>
-
-          {/* Points */}
-          <button className={`flex items-center gap-4 text-white hover:text-primary transition-colors w-full p-2 rounded-xl hover:bg-white/5 ${isMobileMenuOpen ? 'justify-start px-4' : 'justify-center'}`}>
-            <div className="min-w-[40px] flex justify-center">
-              <Award className="w-8 h-8" />
-            </div>
-            {isMobileMenuOpen && (
-              <motion.span
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-sm uppercase font-bold tracking-wide whitespace-nowrap"
-              >
-                Puntos
-              </motion.span>
-            )}
-          </button>
-        </nav>
-
-        {/* Bottom Section */}
-        <div className={`flex flex-col items-center gap-6 w-full ${isMobileMenuOpen ? 'px-6 items-start' : 'px-2'}`}>
-          {/* Phone */}
-          <a href="tel:+573205738588" className={`flex items-center gap-3 text-white hover:text-cyan-400 transition-colors w-full ${isMobileMenuOpen ? 'justify-start' : 'justify-center'}`}>
-            <Phone className="w-6 h-6" />
-            {isMobileMenuOpen && <span className="text-sm">320 573 85 88</span>}
-          </a>
-
-          {/* Theme Toggle */}
-          <div className={`${isMobileMenuOpen ? 'self-start' : 'self-center'}`}>
-            <ThemeToggle />
-          </div>
-
-          {/* Language Switcher */}
-          <div className="flex gap-2 justify-center w-full">
-            <button
-              onClick={() => onLocaleChange('es')}
-              className={`text-xs uppercase font-bold transition-colors ${locale === 'es' ? 'text-primary' : 'text-white/60 hover:text-white'}`}
-            >
-              ES
-            </button>
-            <span className="text-white/20">|</span>
-            <button
-              onClick={() => onLocaleChange('en')}
-              className={`text-xs uppercase font-bold transition-colors ${locale === 'en' ? 'text-primary' : 'text-white/60 hover:text-white'}`}
-            >
-              EN
-            </button>
-          </div>
-        </div>
-      </motion.aside>
-
-      {/* Mobile Top Bar - Dark Brand Style */}
-      <header className="md:hidden fixed top-0 left-0 right-0 bg-[#050505] border-b border-[#2C2C2C] z-50 h-16 flex items-center justify-between px-4">
-        {/* Hamburger Menu Button */}
-        <button
-          onClick={toggleMobileMenu}
-          aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={isMobileMenuOpen}
-          className="p-2 text-white hover:bg-white/10 rounded-lg transition-colors touch-target"
-        >
-          {isMobileMenuOpen ? (
-            <X className="w-6 h-6" />
-          ) : (
-            <Menu className="w-6 h-6" />
-          )}
-        </button>
-
-        {/* Logo with Glow */}
-        <div className="relative w-28 h-28 flex justify-center items-center">
-          {/* Mobile Glow */}
-          <div className="absolute inset-0 bg-orange-500/20 blur-[20px] rounded-full scale-150" />
+        {/* Logo */}
+        <div className="relative w-10 h-10 mb-8">
           <Image
             src="/images/logo-mobile.png"
             alt="Michelangelo's"
             fill
-            sizes="80px"
-            className="object-contain relative z-10"
+            sizes="40px"
+            className="object-contain"
             priority
           />
         </div>
 
-        {/* Cart Button */}
+        {/* Nav Items */}
+        <nav className="flex flex-col gap-1 w-full px-2 flex-1">
+          {navLinks.map(({ label, href, icon: Icon }) => (
+            <Link
+              key={label}
+              href={href}
+              className="flex items-center gap-3 w-full p-2.5 rounded-xl text-text-muted
+                         hover:text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer"
+            >
+              <div className="w-8 flex justify-center flex-shrink-0">
+                {Icon ? (
+                  <Icon className="w-5 h-5" />
+                ) : (
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                  </svg>
+                )}
+              </div>
+              {isSidebarOpen && (
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-sm font-body whitespace-nowrap"
+                >
+                  {label}
+                </motion.span>
+              )}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Cart Trigger */}
         <button
-          onClick={onCartClick}
-          className="relative p-2 text-white hover:bg-white/10 rounded-lg transition-colors touch-target"
-          aria-label="Abrir carrito"
+          id="navbar-cart-button"
+          onClick={toggleCart}
+          aria-label={`Abrir carrito (${itemCount} ítems)`}
+          className="relative p-2.5 text-text-muted hover:text-primary hover:bg-bg-elevated
+                     rounded-xl transition-colors cursor-pointer mt-auto"
         >
           <ShoppingCart className="w-6 h-6" />
-          {cartItemCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg shadow-orange-500/30">
-              {cartItemCount}
+          {itemCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-bg-main text-[10px]
+                             font-mono font-bold rounded-full flex items-center justify-center">
+              {itemCount > 99 ? '99+' : itemCount}
+            </span>
+          )}
+        </button>
+      </motion.aside>
+
+      {/* ─── Mobile Top Header ─── */}
+      <header className="md:hidden fixed top-0 left-0 right-0 bg-bg-dark border-b border-border
+                         z-40 h-16 flex items-center justify-between px-4">
+        {/* Hamburger */}
+        <button
+          onClick={() => setIsSidebarOpen((p) => !p)}
+          aria-label={isSidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={isSidebarOpen}
+          className="p-2 text-text-muted hover:text-text-primary hover:bg-bg-elevated
+                     rounded-lg transition-colors cursor-pointer"
+        >
+          {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+
+        {/* Logo centered */}
+        <div className="relative w-24 h-10">
+          <Image
+            src="/images/logo-mobile.png"
+            alt="Michelangelo's"
+            fill
+            sizes="96px"
+            className="object-contain"
+            priority
+          />
+        </div>
+
+        {/* Cart */}
+        <button
+          id="mobile-cart-button"
+          onClick={toggleCart}
+          aria-label={`Abrir carrito (${itemCount} ítems)`}
+          className="relative p-2 text-text-muted hover:text-primary hover:bg-bg-elevated
+                     rounded-lg transition-colors cursor-pointer"
+        >
+          <ShoppingCart className="w-6 h-6" />
+          {itemCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-bg-main text-[10px]
+                             font-mono font-bold rounded-full flex items-center justify-center">
+              {itemCount > 99 ? '99+' : itemCount}
             </span>
           )}
         </button>
       </header>
 
-      {/* Mobile Menu Drawer */}
+      {/* ─── Mobile Slide Drawer ─── */}
       <AnimatePresence>
-        {isMobileMenuOpen && (
+        {isSidebarOpen && (
           <>
-            {/* Overlay */}
             <motion.div
+              key="mobile-overlay"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={closeMobileMenu}
-              className="md:hidden fixed inset-0 bg-black/50 z-40 pt-16"
+              onClick={() => setIsSidebarOpen(false)}
+              className="md:hidden fixed inset-0 bg-black/60 z-30 pt-16"
+              aria-hidden="true"
             />
-
-            {/* Drawer */}
-            <motion.div
+            <motion.nav
+              key="mobile-drawer"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="md:hidden fixed left-0 top-16 bottom-0 w-64 bg-[#121212] border-r border-[#2C2C2C] shadow-xl z-50 overflow-y-auto"
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              className="md:hidden fixed left-0 top-16 bottom-0 w-64 bg-bg-dark border-r border-border
+                         shadow-xl z-40 overflow-y-auto"
+              style={{ willChange: 'transform' }}
             >
-              <nav className="flex flex-col p-4 gap-2">
-                {/* Menu Items */}
-                <button
-                  onClick={closeMobileMenu}
-                  className="flex items-center gap-3 p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-left touch-target group"
-                >
-                  <svg className="w-5 h-5 text-primary group-hover:text-amber-500 transition-colors" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-                  </svg>
-                  <span>Menú</span>
-                </button>
-
-                <button
-                  onClick={closeMobileMenu}
-                  className="flex items-center gap-3 p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-left touch-target group"
-                >
-                  <MapPin className="w-5 h-5 text-secondary group-hover:text-white transition-colors" />
-                  <span>Zona de Entrega</span>
-                </button>
-
-                <button
-                  onClick={closeMobileMenu}
-                  className="flex items-center gap-3 p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-left touch-target group"
-                >
-                  <Award className="w-5 h-5 text-secondary group-hover:text-white transition-colors" />
-                  <span>Puntos</span>
-                </button>
-
-                <hr className="my-4 border-[#2C2C2C]" />
-
-                {/* Contact */}
-                <a
-                  href="tel:+573205738588"
-                  className="flex items-center gap-3 p-3 text-white hover:bg-white/5 rounded-lg transition-colors touch-target"
-                >
-                  <Phone className="w-5 h-5" />
-                  <span className="text-sm">320 573 85 88</span>
-                </a>
-
-                <hr className="my-4 border-gray-200 dark:border-gray-700" />
-
-                {/* Theme Toggle */}
-                <div className="p-3">
-                  <ThemeToggle />
-                </div>
-
-                {/* Language Switcher */}
-                <div className="flex gap-2 p-3">
-                  <button
-                    onClick={() => { onLocaleChange('es'); closeMobileMenu(); }}
-                    className={`flex-1 px-3 py-2 rounded touch-target transition-all ${locale === 'es' ? 'bg-primary text-white shadow-lg shadow-orange-500/20' : 'bg-[#2C2C2C] text-gray-400'}`}
+              <div className="flex flex-col p-4 gap-1">
+                {navLinks.map(({ label, href, icon: Icon }) => (
+                  <Link
+                    key={label}
+                    href={href}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className="flex items-center gap-3 p-3 rounded-xl text-text-muted
+                               hover:text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer"
                   >
-                    ES
-                  </button>
+                    {Icon && <Icon className="w-5 h-5 flex-shrink-0 text-primary/70" />}
+                    <span className="font-body text-sm">{label}</span>
+                  </Link>
+                ))}
+                <div className="mt-4 pt-4 border-t border-border">
                   <button
-                    onClick={() => { onLocaleChange('en'); closeMobileMenu(); }}
-                    className={`flex-1 px-3 py-2 rounded touch-target transition-all ${locale === 'en' ? 'bg-primary text-white shadow-lg shadow-orange-500/20' : 'bg-[#2C2C2C] text-gray-400'}`}
+                    onClick={() => { toggleCart(); setIsSidebarOpen(false) }}
+                    className="flex items-center gap-3 w-full p-3 rounded-xl text-text-muted
+                               hover:text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer"
                   >
-                    EN
+                    <ShoppingCart className="w-5 h-5 text-primary/70" />
+                    <span className="font-body text-sm">
+                      Carrito {itemCount > 0 && `(${itemCount})`}
+                    </span>
                   </button>
                 </div>
-              </nav>
-            </motion.div>
+              </div>
+            </motion.nav>
           </>
         )}
       </AnimatePresence>
     </>
-  );
+  )
 }

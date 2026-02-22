@@ -1,33 +1,46 @@
-import type { Metadata } from 'next';
-import { Montserrat, Inter, Oswald } from 'next/font/google';
-import '@/styles/globals.css';
+import type { Metadata } from 'next'
+import { Playfair_Display, Lora, Montserrat } from 'next/font/google'
+import '@/styles/globals.css'
+import Navbar from '@/components/layout/Navbar'
+import { CartDrawer } from '@/components/cart/CartDrawer'
 
+/**
+ * Luxury Italian Dark — Tipografía editorial
+ * Skill: frontend-design — Playfair Display (títulos) + Lora (cuerpo)
+ * NUNCA Inter/Roboto como fuente display.
+ */
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+})
+
+const lora = Lora({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+  weight: ['400', '500', '600'],
+})
+
+// Legacy fallback — página principal sigue usando Montserrat
 const montserrat = Montserrat({
   subsets: ['latin'],
   variable: '--font-montserrat',
   display: 'swap',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const oswald = Oswald({
-  subsets: ['latin'],
-  variable: '--font-oswald',
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-});
+})
 
 export const metadata: Metadata = {
-  title: "Michelangelo's Cartagena - Pizzas Artesanales y Cocina Italiana",
-  description: 'Las mejores pizzas artesanales, pastas frescas, lasañas y parrilla en Cartagena de Indias. Domicilios al 320 573 85 88. Cra. 3 #47-10.',
-  keywords: 'pizza cartagena, pizzeria cartagena, comida italiana cartagena, michelangelo cartagena, domicilios cartagena, pasta cartagena, lasaña cartagena',
+  title: {
+    default: "Michelangelo's — Pizzería Italiana · Cartagena",
+    template: "%s | Michelangelo's Pizzería",
+  },
+  description:
+    'Las mejores pizzas artesanales, pastas frescas y parrilla en Cartagena de Indias. Domicilios: 320 573 85 88.',
+  keywords: 'pizza cartagena, pizzeria cartagena, comida italiana cartagena, michelangelo, domicilios, pasta, lasaña',
   authors: [{ name: "Michelangelo's Cartagena" }],
   openGraph: {
-    title: "Michelangelo's - Pizzas Artesanales en Cartagena",
+    title: "Michelangelo's — Pizzería Italiana · Cartagena",
     description: 'Sabor auténtico italiano en el corazón de Cartagena',
     type: 'website',
     locale: 'es_CO',
@@ -40,30 +53,28 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/images/logo-processed.png',
-  }
-};
+  },
+}
 
-import { ThemeProvider } from '@/components/ThemeProvider';
-import PreloaderWrapper from '@/components/ui/PreloaderWrapper';
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${montserrat.variable} ${inter.variable} ${oswald.variable}`} suppressHydrationWarning>
-      <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          <PreloaderWrapper />
+    <html
+      lang="es"
+      className={`${playfairDisplay.variable} ${lora.variable} ${montserrat.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-bg-main text-text-primary antialiased">
+        {/* Global navigation — Zustand-aware */}
+        <Navbar />
+
+        {/* Cart Drawer — mounted globally, state driven by useCartStore */}
+        <CartDrawer />
+
+        {/* Page content — offset for sidebar on desktop */}
+        <div className="md:pl-[72px]">
           {children}
-        </ThemeProvider>
+        </div>
       </body>
     </html>
-  );
+  )
 }

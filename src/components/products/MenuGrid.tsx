@@ -58,12 +58,8 @@ export async function MenuGrid() {
             {products.map((product, index) => (
                 <ProductCard
                     key={product.id}
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    product={product as any}
+                    product={product}
                     index={index}
-                    // TODO: Phase 2 — replace with Zustand useCartStore actions + new ProductCard API
-                    onClick={() => { }}
-                    onAddToCart={() => { }}
                 />
             ))}
         </div>
