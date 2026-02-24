@@ -241,6 +241,22 @@ export function CartDrawer() {
                   Envío calculado en el siguiente paso
                 </p>
 
+                {/* Upselling Dinámico — Aumenta el AOV (Average Order Value) */}
+                <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex items-center justify-between gap-3">
+                  <p className="font-body text-sm text-text-muted">
+                    {items.some((i) => i.category?.includes('pizza')) ? '🍷 Te sugiero maridar tu pizza con la bebida ideal.' :
+                      items.some((i) => i.category?.includes('pasta')) ? '🍕 Excelente elección. Te recomiendo acompañarla con una pizza al horno.' :
+                        '🤌 Como asesor, te sugiero iniciar con una de nuestras entradas artesanales.'}
+                  </p>
+                  <Link
+                    href={`/menu?category=${items.some((i) => i.category?.includes('pizza')) ? 'bebidas' : items.some((i) => i.category?.includes('pasta')) ? 'pizzas' : 'entradas'}`}
+                    onClick={closeCart}
+                    className="text-xs font-semibold text-primary hover:underline shrink-0 cursor-pointer"
+                  >
+                    Ver →
+                  </Link>
+                </div>
+
                 {/* CTA — Ir al Checkout */}
                 <Link
                   href="/checkout"

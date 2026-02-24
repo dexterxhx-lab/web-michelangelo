@@ -137,8 +137,8 @@ export default function Hero() {
     };
 
     return (
-        <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden bg-black">
-            {/* Background Video/Image */}
+        <section className="relative h-[calc(100dvh-64px)] md:h-screen w-full flex items-center justify-center overflow-hidden bg-black">
+            {/* Background Image / Animated Webp */}
             <div className="absolute inset-0 z-0">
                 <Image
                     src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/videos/hero-presentation.webp"
@@ -151,20 +151,19 @@ export default function Hero() {
             </div>
 
             {/* Enhanced gradient background - Adjusted for video visibility */}
-            <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-transparent to-black/80 z-0" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-0" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/60 z-0" />
 
             {/* Animated glow orbs */}
             <motion.div
                 variants={glowVariants}
                 animate="animate"
-                className="absolute top-1/4 left-1/4 w-64 h-64 bg-orange-500/10 rounded-full blur-[100px] z-0"
+                className="absolute top-1/4 left-1/4 w-64 h-64 bg-accent-fire/10 rounded-full blur-[100px] z-0"
             />
             <motion.div
                 variants={glowVariants}
                 animate="animate"
                 style={{ animationDelay: '1.5s' }}
-                className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-amber-500/10 rounded-full blur-[100px] z-0"
+                className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-gold-light/10 rounded-full blur-[100px] z-0"
             />
 
             {/* Central Logo with Flame */}
@@ -172,32 +171,50 @@ export default function Hero() {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8 }}
-                className="relative z-10 text-center"
+                className="relative z-10 text-center flex flex-col items-center"
             >
-                {/* Logo container with flame - Increased Size */}
-                <div className="relative w-96 h-96 md:w-[500px] md:h-[500px] mx-auto">
-                    {/* Outer glow */}
+                {/* Logo container con proporciones acordes al logo completo */}
+                <div className="relative w-[320px] h-[320px] md:w-[500px] md:h-[500px] mx-auto">
+                    {/* Outer glow Oficial Fuego */}
                     <motion.div
                         animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
                         transition={{ duration: 2, repeat: Infinity }}
-                        className="absolute inset-0 bg-gradient-to-br from-orange-500/30 to-amber-500/30 rounded-full blur-2xl"
+                        className="absolute inset-0 bg-gradient-to-br from-accent-fire/20 to-gold-light/20 rounded-full blur-3xl"
                     />
 
                     {/* Restaurant Logo */}
                     <motion.div
                         animate={{ scale: [1, 1.02, 1] }}
                         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                        className="relative w-full h-full"
+                        className="relative w-full h-full flex items-center justify-center"
                     >
                         <Image
                             src="https://zgsqvaeapxjswiphklvh.supabase.co/storage/v1/object/public/Michelangelo/images/logo-processed.png"
                             alt="Michelangelo's Pizzas - Fuego. Técnica. Sabor."
                             fill
-                            className="object-contain drop-shadow-2xl rounded-lg"
+                            className="object-contain drop-shadow-2xl"
                             priority
                         />
                     </motion.div>
                 </div>
+
+                {/* Call to Action Button / Scroll Indicator */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.5 }}
+                    className="mt-12 md:mt-8 flex flex-col items-center justify-center gap-3"
+                >
+                    <span className="text-gold font-body uppercase tracking-[0.2em] text-sm opacity-80">
+                        Descubre el Sabor
+                    </span>
+                    {/* Flecha animada sutil para incitar el scroll */}
+                    <motion.div
+                        animate={{ y: [0, 8, 0] }}
+                        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                        className="w-0.5 h-12 bg-gradient-to-b from-primary to-transparent"
+                    />
+                </motion.div>
             </motion.div>
         </section>
     );

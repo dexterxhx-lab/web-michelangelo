@@ -18,31 +18,31 @@ const badgeConfig: Record<BadgeType, {
     'best-seller': {
         label: 'Más Vendido',
         icon: FireIcon,
-        bgColor: 'bg-gradient-to-r from-orange-500 to-red-500',
+        bgColor: 'bg-gradient-fuego',
         textColor: 'text-white',
     },
     'top-rated': {
         label: '5.0★',
         icon: StarIcon,
-        bgColor: 'bg-gradient-to-r from-yellow-400 to-amber-500',
-        textColor: 'text-black',
+        bgColor: 'bg-gradient-oro',
+        textColor: 'text-bg-main',
     },
     'new': {
         label: 'Nuevo',
         icon: SparklesIcon,
-        bgColor: 'bg-gradient-to-r from-orange-500 to-amber-500',
+        bgColor: 'bg-gradient-fuego',
         textColor: 'text-white',
     },
     'chef-special': {
         label: 'Especial',
         icon: SparklesIcon,
-        bgColor: 'bg-gradient-to-r from-purple-500 to-pink-500',
-        textColor: 'text-white',
+        bgColor: 'bg-gradient-oro',
+        textColor: 'text-bg-main',
     },
     'limited': {
         label: 'Limitado',
         icon: SparklesIcon,
-        bgColor: 'bg-gradient-to-r from-red-600 to-rose-600',
+        bgColor: 'bg-accent-lava',
         textColor: 'text-white',
     },
 };

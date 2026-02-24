@@ -1,18 +1,34 @@
 /**
  * MenuGrid — React Server Component
- * Fetches products from FUDO on the SERVER (zero client JS for data fetching).
- * Skill: React Server Components (RSCs) First — Antigravity normativa obligatoria.
+ *
+ * Antigravity Skills:
+ * 1. RSC First: fetch de FUDO en servidor (cero JS en el cliente para data)
+ * 2. Streaming + Suspense: usa <Suspense fallback={<MenuGridSkeleton />}> desde page.tsx
+ * 3. ISR: heredado de menu/page.tsx (revalidate 300s)
  *
  * Falls back to local product data if FUDO_API_URL is not configured.
+ *
+ * El filtro de categoría viene de searchParams (URL query param) — URL compartible + SEO.
  */
 import { fudoService, type FudoProduct } from '@/services/fudo.service'
-import ProductCard from './ProductCard'
 import { products as localProducts } from '@/data/products'
+import { ProductCard } from './ProductCard'
+
+// Map del filtro de URL → categorías de FUDO
+const CATEGORY_MAP: Record<string, string[]> = {
+    pizzas: ['pizzas-tradicionales', 'pizzas-especiales'],
+    lasagna: ['lasagna'],
+    pastas: ['pastas'],
+    asados: ['asados'],
+    'menu-ejecutivo': ['menu-ejecutivo'],
+    entradas: ['entradas'],
+    bebidas: ['bebidas'],
+}
+
+const DEFAULT_CATEGORY = 'pizzas'
 
 async function getMenuProducts(): Promise<FudoProduct[]> {
-    // Use FUDO if configured, else fall back to local data for dev
     if (!process.env.FUDO_API_URL) {
-        // Map local product format to FudoProduct shape for dev
         return localProducts.map((p) => ({
             id: p.id,
             name: p.name,
@@ -42,20 +58,29 @@ async function getMenuProducts(): Promise<FudoProduct[]> {
     }
 }
 
-export async function MenuGrid() {
-    const products = await getMenuProducts()
+interface MenuGridProps {
+    category?: string
+}
 
-    if (products.length === 0) {
+export async function MenuGrid({ category = DEFAULT_CATEGORY }: MenuGridProps) {
+    const allProducts = await getMenuProducts()
+
+    const allowedCategories = CATEGORY_MAP[category] ?? CATEGORY_MAP[DEFAULT_CATEGORY]
+    const filtered = allProducts.filter((p) => allowedCategories.includes(p.category))
+
+    if (filtered.length === 0) {
         return (
-            <div className="text-center py-20">
-                <p className="font-body text-text-muted text-lg">No hay productos disponibles.</p>
+            <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-3">
+                <span className="text-4xl">😔</span>
+                <p className="font-display text-xl">Sin productos en esta categoría.</p>
+                <p className="font-body text-sm">Prueba otra categoría del menú.</p>
             </div>
         )
     }
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product, index) => (
+            {filtered.map((product, index) => (
                 <ProductCard
                     key={product.id}
                     product={product}
