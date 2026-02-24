@@ -13,9 +13,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { verifyWompiWebhook } from '@/services/wompi.service'
 import { supabaseAdmin } from '@/services/supabase.service'
-import { orderQueue } from '@/server/queues/order.queue'
+import { getOrderQueue } from '@/server/queues/order.queue'
 
 export const runtime = 'nodejs'  // BullMQ needs node runtime (ioredis)
+export const dynamic = 'force-dynamic'
 
 interface WompiEventPayload {
     event: string
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
             // Activar el job de FUDO que estaba en espera
             // Si el job ya existe con este ID, BullMQ lo ignora (idempotente)
             try {
+                const orderQueue = getOrderQueue()
                 const job = await orderQueue.getJob(`fudo-${orderId}`)
                 if (job) {
                     await job.changeDelay(0)  // Activar inmediatamente

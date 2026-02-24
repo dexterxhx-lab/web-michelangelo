@@ -14,7 +14,7 @@
 import { revalidatePath } from 'next/cache'
 import { supabaseAdmin } from '@/services/supabase.service'
 import { createWompiPaymentLink } from '@/services/wompi.service'
-import { orderQueue } from '@/server/queues/order.queue'
+import { getOrderQueue } from '@/server/queues/order.queue'
 import { v4 as uuidv4 } from 'uuid'
 
 export interface OrderItem {
@@ -120,7 +120,8 @@ export async function createOrder(
 
         // ─── 3. Enqueue BullMQ job ─────────────────────────
         // El worker se activa DESPUÉS del webhook de Wompi (ver /api/webhooks/wompi/route.ts)
-        // Guardamos el job en espera, el webhook lo activa
+        const orderQueue = getOrderQueue()
+        // Cola 1: Enviar a FUDO (con delay de 5 min si es Wompi)
         await orderQueue.add(
             'send-to-fudo',
             {

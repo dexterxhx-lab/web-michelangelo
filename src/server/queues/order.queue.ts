@@ -41,18 +41,25 @@ export interface NotifyWhatsAppJobData {
 export type OrderJobName = 'send-to-fudo' | 'notify-whatsapp'
 export type OrderJobData = SendToFudoJobData | NotifyWhatsAppJobData
 
-export const orderQueue = new Queue<OrderJobData, void, OrderJobName>(
-    'michelangelo-orders',
-    {
-        connection: redisConnection,
-        defaultJobOptions: {
-            attempts: 3,
-            backoff: {
-                type: 'exponential',
-                delay: 2_000,
-            },
-            removeOnComplete: { count: 100 },
-            removeOnFail: { count: 200 },
-        },
+let queueInstance: Queue<OrderJobData, void, OrderJobName> | null = null
+
+export function getOrderQueue() {
+    if (!queueInstance) {
+        queueInstance = new Queue<OrderJobData, void, OrderJobName>(
+            'michelangelo-orders',
+            {
+                connection: redisConnection,
+                defaultJobOptions: {
+                    attempts: 3,
+                    backoff: {
+                        type: 'exponential',
+                        delay: 2_000,
+                    },
+                    removeOnComplete: { count: 100 },
+                    removeOnFail: { count: 200 },
+                },
+            }
+        )
     }
-)
+    return queueInstance
+}
